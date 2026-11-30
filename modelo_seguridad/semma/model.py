@@ -25,11 +25,15 @@ def vectorize(raw, vocabulary, idf):
     return {key: value / norm for key, value in values.items()}
 
 
+def sigmoid(logit):
+    return 1 / (1 + math.exp(-max(-40, min(logit, 40))))
+
+
 def confidence(classifier, algorithm, vector):
     if algorithm == "regresion_logistica":
         logit = classifier["intercept"] + sum(classifier["weights"][key] * value
                                                for key, value in vector.items())
-        return 1 / (1 + math.exp(-max(-40, min(logit, 40))))
+        return sigmoid(logit)
     predictions = []
     for tree in classifier["trees"]:
         node = 0
@@ -49,15 +53,25 @@ def predict(model, text, include_pending=False, *, explain=True):
     names = model["feature_names"]
     threshold = model["threshold"]
     results = []
+    algorithm = model["algorithm"]
     for label, classifier in model["classifiers"].items():
-        score = confidence(classifier, model["algorithm"], vector)
+        linear = algorithm == "regresion_logistica"
+        if linear:
+            terms = {key: classifier["weights"][key] * value for key, value in vector.items()}
+            logit = classifier["intercept"] + sum(terms.values())
+            score = sigmoid(logit)
+        else:
+            score = confidence(classifier, algorithm, vector)
         if score < threshold and not (include_pending and score >= max(.38, threshold - .12)):
             continue
         signals = []
         if explain:
             for key in vector:
-                change = score - confidence(classifier, model["algorithm"],
-                                            {i: v for i, v in vector.items() if i != key})
+                if linear:
+                    without = sigmoid(logit - terms[key])
+                else:
+                    without = confidence(classifier, algorithm, {i: v for i, v in vector.items() if i != key})
+                change = score - without
                 if abs(change) >= .0001:
                     signals.append((abs(change), {"caracteristica": names[key], "aporte_puntos": round(100 * change, 3)}))
         results.append((label, score, score >= threshold,

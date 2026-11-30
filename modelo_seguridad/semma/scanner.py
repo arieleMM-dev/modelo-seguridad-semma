@@ -4,6 +4,7 @@ import hashlib
 import os
 import re
 import stat
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -177,9 +178,9 @@ def discover(root, files, sources):
             if not any(directory.is_relative_to(service) or service.is_relative_to(directory)
                        for service in selected):
                 selected[directory] = Service(directory, directory.name, "estructura")
-    names = [service.name for service in selected.values()]
+    names = Counter(service.name for service in selected.values())
     return sorted(
-        (Service(item.directory, item.name if names.count(item.name) == 1 else item.directory.relative_to(root).as_posix(), item.discovery)
+        (Service(item.directory, item.name if names[item.name] == 1 else item.directory.relative_to(root).as_posix(), item.discovery)
          for item in selected.values()),
         key=lambda item: item.directory.relative_to(root).as_posix(),
     )
@@ -207,15 +208,8 @@ def units(path, source):
 def scan(root, model, standards, output):
     skipped = []
     paths = list(walk(root, output, skipped))
-    sources = {}
-    for path in paths:
-        source, reason = source_text(path)
-        if reason:
-            skipped.append({"archivo": path.relative_to(root).as_posix(), "motivo": reason})
-        else:
-            sources[path] = source
-
-    services = discover(root, paths, sources)
+    compose = {path: source_text(path) for path in paths if path.name in COMPOSE}
+    services = discover(root, paths, {path: text for path, (text, reason) in compose.items() if not reason})
     service_paths = sorted(services, key=lambda service: -len(service.directory.parts))
     selected_catalog = {code: title for standard in standards for code, title in STANDARDS[standard].items()}
     coverage = {code for control in CONTROLS.values() for code in (control.web, control.api) if code}
@@ -224,8 +218,12 @@ def scan(root, model, standards, output):
     languages = set()
     service_languages = {service.name: set() for service in services}
     service_frameworks = {service.name: set() for service in services}
-    for path, source in sources.items():
+    for path in paths:
         relative = path.relative_to(root).as_posix()
+        source, reason = compose.pop(path) if path in compose else source_text(path)
+        if reason:
+            skipped.append({"archivo": relative, "motivo": reason})
+            continue
         service = next((item.name for item in service_paths if path.is_relative_to(item.directory)), "raíz")
         language = file_language(path)
         languages.add(language)
@@ -271,7 +269,7 @@ def scan(root, model, standards, output):
         "modelo": {"algoritmo": model["algorithm"], "version": model["version"],
                    "huella_dataset": model["dataset_sha256"]},
         "resumen": {
-            "microservicios": len(services), "archivos_analizados": len(sources),
+            "microservicios": len(services), "archivos_analizados": len(inventory),
             "archivos_omitidos": len(skipped), "lenguajes_y_formatos": sorted(languages),
             "hallazgos_potenciales": len(findings),
             "pendientes_de_revision": sum(item["estado"] == "pendiente_de_revision" for item in findings),

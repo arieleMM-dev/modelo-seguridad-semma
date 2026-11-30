@@ -18,7 +18,8 @@ def selections(parser, source, valid):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="modelo-seguridad scan")
+    parser = argparse.ArgumentParser(prog="modelo-seguridad")
+    parser.add_argument("comando", choices=("scan",), help="Analizar un repositorio")
     parser.add_argument("ruta", nargs="?", type=Path, default=Path("."))
     parser.add_argument("--standards", default="owasp2025,api2023")
     parser.add_argument("--format", default="json,html")
