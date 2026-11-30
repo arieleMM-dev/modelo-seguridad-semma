@@ -1,0 +1,10 @@
+.venv/
+.deps/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+/reportes/
+/codex-skills-starter/
+.ipynb_checkpoints/

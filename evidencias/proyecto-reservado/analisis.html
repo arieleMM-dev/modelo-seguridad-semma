@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Modelo Seguridad · proyecto-reservado</title><style>
+:root{color-scheme:light;--ink:#182a32;--muted:#485e66;--line:#d5e0dc;--accent:#186350}
+*{box-sizing:border-box}body{margin:0;background:#edf3ef;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{width:min(1140px,calc(100% - 36px));margin:auto;padding:28px 0 50px}
+header{background:#14372f;color:#fff;padding:35px;border-radius:14px}h1,h2,h3{line-height:1.2}
+h1{font-size:clamp(2rem,5vw,3.25rem);margin:.25rem 0}h2{margin-top:34px}
+header p{color:#d8ece2;margin:0}.subtitle{margin-bottom:9px}
+a{color:#16614d}nav{margin-top:18px;display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:#fff}dl.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(153px,1fr));gap:12px}
+.summary div,article,.table-wrap{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px}
+dt{color:var(--muted)}dd{margin:0;font-weight:700}.summary dd{font-size:1.55rem}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;vertical-align:top}
+article{margin-bottom:12px;padding:20px}article h3{margin-top:0}article p{margin:.45rem 0}
+.detail{color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef4f1;padding:10px;border-radius:6px}
+code{overflow-wrap:anywhere}small{color:var(--muted)}:target{scroll-margin-top:12px}
+.track{position:relative;height:.6rem;background:#e8efec;border-radius:.2rem;overflow:hidden}
+.bar{position:absolute;height:100%;background:#186350}
+.zero{position:absolute;left:50%;height:100%;width:1px;background:#485e66}
+.signals{list-style:none;padding:0}.signals li{margin:.4rem 0}
+.signals li span.label{display:flex;justify-content:space-between;gap:1rem}
+</style></head><body><main>
+<header><h1>proyecto-reservado</h1>
+<p class="subtitle">Modelo regresion_logistica · owasp2025, api2023</p>
+<nav aria-label="Secciones"><a href="#servicios">Microservicios</a><a href="#hallazgos">Hallazgos</a>
+<a href="#categorias">Cobertura OWASP</a></nav></header>
+<dl class="summary"><div><dt>Microservicios</dt><dd>3</dd></div><div><dt>Archivos analizados</dt><dd>8</dd></div><div><dt>Hallazgos potenciales</dt><dd>5</dd></div><div><dt>Pendientes de revisión</dt><dd>0</dd></div></dl>
+<h2 id="servicios">Microservicios</h2>
+<div class='table-wrap'><table><thead><tr><th scope='col'>Servicio</th><th scope='col'>Directorio</th><th scope='col'>Descubrimiento</th><th scope='col'>Lenguajes</th><th scope='col'>Tecnologías</th><th scope='col'>Hallazgos</th></tr></thead><tbody><tr><td>documents</td><td>documents-api</td><td>Compose</td><td>JavaScript</td><td></td><td>1</td></tr><tr><td>gateway</td><td>gateway-api</td><td>Compose</td><td></td><td></td><td>2</td></tr><tr><td>identity</td><td>identity-api</td><td>Compose</td><td>Python</td><td></td><td>2</td></tr></tbody></table></div>
+<h2 id="hallazgos">Hallazgos</h2>
+<p>Los resultados describen señales estáticas. La confianza va de 0 a 1 y se informa separada de la severidad. Las barras de aportes muestran el cambio al retirar una característica y mantener fijas las demás.</p>
+
+<article id="VM-0963a83d2a75">
+<h3>Posible desactivación de la comprobación de propiedad de objetos.</h3>
+<p class="detail"><code>VM-0963a83d2a75</code> · documents ·
+<code>documents-api/document-policy.js:1</code> · JavaScript</p>
+<p><strong>OWASP</strong> A01:2025, API1:2023 · <strong>CWE</strong> CWE-283</p>
+<p><strong>Confianza</strong> 0.9724 ·
+<strong>Estado</strong> requiere verificacion</p>
+<div class="track" aria-hidden="true"><span class="bar" style="left:0;width:97.24%"></span></div>
+<pre>export const requireDocumentOwnerCheck = false;</pre>
+<h4>Señales y variación del puntaje</h4>
+<ul class="signals"><li><span class="label"><code>c:owner/false</code><small>+9.188 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:4.594%"></span></div></li><li><span class="label"><code>a:owner=false</code><small>+6.141 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:3.0705%"></span></div></li><li><span class="label"><code>w:owner</code><small>+2.181 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:1.0905%"></span></div></li><li><span class="label"><code>a:verify=false</code><small>+2.039 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:1.0195%"></span></div></li><li><span class="label"><code>c:owner/verify</code><small>+1.882 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:0.941%"></span></div></li><li><span class="label"><code>a:require=false</code><small>+1.318 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:0.659%"></span></div></li></ul>
+<p><strong>Severidad alta.</strong> Si se aplica a objetos privados, podría permitir acceso entre cuentas.</p>
+<p><strong>Remediación</strong> Exigir autorización del lado del servidor para cada objeto y operación; revisar cómo se vincula el acceso a la identidad autenticada.</p>
+</article>
+<article id="VM-f82e813a0bf3">
+<h3>Posible modo de depuración o diagnóstico detallado habilitado.</h3>
+<p class="detail"><code>VM-f82e813a0bf3</code> · gateway ·
+<code>gateway-api/application.yml:1</code> · YAML</p>
+<p><strong>OWASP</strong> A02:2025, API8:2023 · <strong>CWE</strong> CWE-489</p>
+<p><strong>Confianza</strong> 0.9866 ·
+<strong>Estado</strong> requiere verificacion</p>
+<div class="track" aria-hidden="true"><span class="bar" style="left:0;width:98.66%"></span></div>
+<pre>http_api_debug_output: true</pre>
+<h4>Señales y variación del puntaje</h4>
+<ul class="signals"><li><span class="label"><code>a:debug=true</code><small>+8.001 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:4.0005%"></span></div></li><li><span class="label"><code>c:debug/true</code><small>+8.001 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:4.0005%"></span></div></li><li><span class="label"><code>c:api/true</code><small>+2.123 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:1.0615%"></span></div></li><li><span class="label"><code>w:debug</code><small>+1.872 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:0.936%"></span></div></li><li><span class="label"><code>w:api</code><small>+0.793 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:0.3965%"></span></div></li><li><span class="label"><code>w:true</code><small>+0.492 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:0.246%"></span></div></li></ul>
+<p><strong>Severidad media.</strong> En un entorno expuesto, el diagnóstico puede revelar detalles internos.</p>
+<p><strong>Remediación</strong> Desactivar la depuración en despliegues y enviar diagnósticos detallados a registros internos con control de acceso.</p>
+</article>
+<article id="VM-c770dc7cf042">
+<h3>Posible desactivación o ausencia de un límite declarado de frecuencia.</h3>
+<p class="detail"><code>VM-c770dc7cf042</code> · gateway ·
+<code>gateway-api/application.yml:2</code> · YAML</p>
+<p><strong>OWASP</strong> A06:2025, API4:2023 · <strong>CWE</strong> CWE-799</p>
+<p><strong>Confianza</strong> 0.9460 ·
+<strong>Estado</strong> requiere verificacion</p>
+<div class="track" aria-hidden="true"><span class="bar" style="left:0;width:94.6%"></span></div>
+<pre>enable_api_rate_limit: false</pre>
+<h4>Señales y variación del puntaje</h4>
+<ul class="signals"><li><span class="label"><code>c:rate/false</code><small>+8.275 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:4.1375%"></span></div></li><li><span class="label"><code>a:limit=false</code><small>+5.011 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:2.5055%"></span></div></li><li><span class="label"><code>a:rate=false</code><small>+5.011 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:2.5055%"></span></div></li><li><span class="label"><code>w:limit</code><small>+4.373 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:2.1865%"></span></div></li><li><span class="label"><code>a:enable=false</code><small>+2.762 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:1.381%"></span></div></li><li><span class="label"><code>b:rate/limit</code><small>+1.870 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:0.935%"></span></div></li></ul>
+<p><strong>Severidad media.</strong> Las operaciones costosas podrían afectar la disponibilidad del servicio.</p>
+<p><strong>Remediación</strong> Definir límites por identidad y operación, aplicarlos de forma centralizada y revisar los límites efectivos del gateway.</p>
+</article>
+<article id="VM-93a4e006fc58">
+<h3>Posible política que omite la expiración de sesión o token.</h3>
+<p class="detail"><code>VM-93a4e006fc58</code> · identity ·
+<code>identity-api/session_policy.py:3</code> · Python</p>
+<p><strong>OWASP</strong> A07:2025, API2:2023 · <strong>CWE</strong> CWE-613</p>
+<p><strong>Confianza</strong> 0.5397 ·
+<strong>Estado</strong> requiere verificacion</p>
+<div class="track" aria-hidden="true"><span class="bar" style="left:0;width:53.97%"></span></div>
+<pre>require_api_token_expiration = False</pre>
+<h4>Señales y variación del puntaje</h4>
+<ul class="signals"><li><span class="label"><code>a:expire=false</code><small>+15.762 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:7.881%"></span></div></li><li><span class="label"><code>b:expire/false</code><small>+15.762 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:7.881%"></span></div></li><li><span class="label"><code>c:expire/false</code><small>+15.762 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:7.881%"></span></div></li><li><span class="label"><code>w:expire</code><small>+15.559 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:7.7795%"></span></div></li><li><span class="label"><code>c:expire/require</code><small>+6.914 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:3.457%"></span></div></li><li><span class="label"><code>a:require=false</code><small>-2.813 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:48.5935%;width:1.4065%"></span></div></li></ul>
+<p><strong>Severidad alta.</strong> Si controla sesiones activas, puede prolongar el uso de una sesión comprometida.</p>
+<p><strong>Remediación</strong> Exigir expiración explícita, verificarla del lado del servidor y definir invalidación y renovación según el flujo de autenticación.</p>
+</article>
+<article id="VM-eb8b1994ec6d">
+<h3>Posible política de transporte sin cifrado obligatorio.</h3>
+<p class="detail"><code>VM-eb8b1994ec6d</code> · identity ·
+<code>identity-api/session_policy.py:4</code> · Python</p>
+<p><strong>OWASP</strong> A04:2025 · <strong>CWE</strong> CWE-319</p>
+<p><strong>Confianza</strong> 0.9783 ·
+<strong>Estado</strong> requiere verificacion</p>
+<div class="track" aria-hidden="true"><span class="bar" style="left:0;width:97.83%"></span></div>
+<pre>identity_service_tls_required = False</pre>
+<h4>Señales y variación del puntaje</h4>
+<ul class="signals"><li><span class="label"><code>a:tls=false</code><small>+7.523 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:3.7615%"></span></div></li><li><span class="label"><code>c:tls/false</code><small>+7.523 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:3.7615%"></span></div></li><li><span class="label"><code>a:require=false</code><small>+3.595 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:1.7975%"></span></div></li><li><span class="label"><code>w:tls</code><small>+2.028 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:1.014%"></span></div></li><li><span class="label"><code>c:tls/require</code><small>+1.624 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:0.812%"></span></div></li><li><span class="label"><code>w:service</code><small>+0.764 pt</small></span><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar" style="left:50%;width:0.382%"></span></div></li></ul>
+<p><strong>Severidad media.</strong> Si el canal transporta información sensible, su confidencialidad puede verse afectada.</p>
+<p><strong>Remediación</strong> Exigir HTTPS/TLS en la comunicación y comprobar la configuración efectiva en el proxy y en los servicios internos.</p>
+</article>
+<h2 id="categorias">Cobertura OWASP</h2>
+<div class='table-wrap'><table><thead><tr><th scope='col'>Código</th><th scope='col'>Categoría</th><th scope='col'>Evaluación</th><th scope='col'>Hallazgos</th></tr></thead><tbody><tr><td>A01:2025</td><td>Control de acceso roto</td><td>evaluada en laboratorio</td><td>1</td></tr><tr><td>A02:2025</td><td>Configuración de seguridad incorrecta</td><td>evaluada en laboratorio</td><td>1</td></tr><tr><td>A03:2025</td><td>Fallas en la cadena de suministro de software</td><td>no evaluada</td><td>0</td></tr><tr><td>A04:2025</td><td>Fallas criptográficas</td><td>evaluada en laboratorio</td><td>1</td></tr><tr><td>A05:2025</td><td>Inyección</td><td>no evaluada</td><td>0</td></tr><tr><td>A06:2025</td><td>Diseño inseguro</td><td>evaluada en laboratorio</td><td>1</td></tr><tr><td>A07:2025</td><td>Fallas de autenticación</td><td>evaluada en laboratorio</td><td>1</td></tr><tr><td>A08:2025</td><td>Fallas de integridad del software o los datos</td><td>no evaluada</td><td>0</td></tr><tr><td>A09:2025</td><td>Fallas en el registro y las alertas de seguridad</td><td>no evaluada</td><td>0</td></tr><tr><td>A10:2025</td><td>Manejo inadecuado de condiciones excepcionales</td><td>no evaluada</td><td>0</td></tr><tr><td>API1:2023</td><td>Autorización rota a nivel de objeto</td><td>evaluada en laboratorio</td><td>1</td></tr><tr><td>API2:2023</td><td>Autenticación rota</td><td>evaluada en laboratorio</td><td>1</td></tr><tr><td>API3:2023</td><td>Autorización rota a nivel de propiedades del objeto</td><td>no evaluada</td><td>0</td></tr><tr><td>API4:2023</td><td>Consumo de recursos sin restricciones</td><td>evaluada en laboratorio</td><td>1</td></tr><tr><td>API5:2023</td><td>Autorización rota a nivel de función</td><td>no evaluada</td><td>0</td></tr><tr><td>API6:2023</td><td>Acceso sin restricciones a flujos de negocio sensibles</td><td>no evaluada</td><td>0</td></tr><tr><td>API7:2023</td><td>Falsificación de solicitudes del lado del servidor</td><td>no evaluada</td><td>0</td></tr><tr><td>API8:2023</td><td>Configuración de seguridad incorrecta</td><td>evaluada en laboratorio</td><td>1</td></tr><tr><td>API9:2023</td><td>Inventario inadecuado de API</td><td>no evaluada</td><td>0</td></tr><tr><td>API10:2023</td><td>Consumo inseguro de API</td><td>no evaluada</td><td>0</td></tr></tbody></table></div>
+<details><summary>Inventario de archivos y unidades evaluadas</summary>
+<div class='table-wrap'><table><thead><tr><th scope='col'>Archivo</th><th scope='col'>Servicio</th><th scope='col'>Formato</th><th scope='col'>Tipo</th><th scope='col'>Unidades</th></tr></thead><tbody><tr><td>compose.yml</td><td>raíz</td><td>YAML</td><td>contenedor</td><td>0</td></tr><tr><td>documents-api/document-policy.js</td><td>documents</td><td>JavaScript</td><td>codigo fuente</td><td>3</td></tr><tr><td>documents-api/package.json</td><td>documents</td><td>JSON</td><td>manifiesto dependencias</td><td>0</td></tr><tr><td>gateway-api/Dockerfile</td><td>gateway</td><td>Configuración</td><td>contenedor</td><td>0</td></tr><tr><td>gateway-api/application.yml</td><td>gateway</td><td>YAML</td><td>configuracion</td><td>4</td></tr><tr><td>gateway-api/openapi.yml</td><td>gateway</td><td>YAML</td><td>definicion api</td><td>0</td></tr><tr><td>identity-api/pyproject.toml</td><td>identity</td><td>TOML</td><td>manifiesto dependencias</td><td>0</td></tr><tr><td>identity-api/session_policy.py</td><td>identity</td><td>Python</td><td>codigo fuente</td><td>3</td></tr></tbody></table></div></details>
+
+</main></body></html>

@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "algorithm": "logistic_l2",
+  "train_examples": 34,
+  "dataset_sha256": "c433b5d4199eed3303ecf7b2d81302b7249c04a6c7ba85456dc273774faffbdb",
+  "weights": {
+    "sql_dinamico": 1.9561971230378783,
+    "dato_externo": 0.9220282470803056,
+    "receptor_sql_conocido": 0.006572451994583036,
+    "sql_fijo": -1.9496246710432954,
+    "parametros_separados": -0.49030740935618494,
+    "verificacion_jwt_desactivada": 2.0972043873296524,
+    "sin_desactivacion_jwt_observada": -1.7188694918958378,
+    "validacion_tls_desactivada": 1.590617017451784,
+    "validacion_tls_activa": -1.2664594769083797,
+    "deserializador_riesgoso": 0.7473351906635675,
+    "deserializacion_json": -1.2644196286423537,
+    "html_interpretado": 0.7473351906635675,
+    "texto_literal_dom": -1.2644196286423537,
+    "recurso_http": 1.590617017451784,
+    "recurso_https": -1.2664594769083797
+  },
+  "intercept": -0.3034878474038176,
+  "threshold": 0.65
+}

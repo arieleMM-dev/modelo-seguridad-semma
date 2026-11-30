@@ -1,0 +1,289 @@
+{
+  "version_reporte": 1,
+  "proyecto": "proyecto-contraste",
+  "estandares": [
+    "owasp2025",
+    "api2023"
+  ],
+  "modelo": {
+    "algoritmo": "regresion_logistica",
+    "version": 2,
+    "huella_dataset": "cf82926ad9a50ccf8bf9ed48898f0b8774d8913f941f35a1da7c51d07bf74e08"
+  },
+  "resumen": {
+    "microservicios": 2,
+    "archivos_analizados": 4,
+    "archivos_omitidos": 0,
+    "lenguajes_y_formatos": [
+      "Configuración",
+      "JSON",
+      "JavaScript",
+      "YAML"
+    ],
+    "hallazgos_potenciales": 2,
+    "pendientes_de_revision": 0
+  },
+  "microservicios": [
+    {
+      "nombre": "events-api",
+      "directorio": "services/events-api",
+      "descubrimiento": "manifiesto",
+      "lenguajes": [
+        "JavaScript"
+      ],
+      "tecnologias_detectadas": []
+    },
+    {
+      "nombre": "ops-api",
+      "directorio": "services/ops-api",
+      "descubrimiento": "manifiesto",
+      "lenguajes": [],
+      "tecnologias_detectadas": []
+    }
+  ],
+  "catalogo": [
+    {
+      "codigo": "A01:2025",
+      "nombre": "Control de acceso roto",
+      "estado": "evaluada_en_laboratorio"
+    },
+    {
+      "codigo": "A02:2025",
+      "nombre": "Configuración de seguridad incorrecta",
+      "estado": "evaluada_en_laboratorio"
+    },
+    {
+      "codigo": "A03:2025",
+      "nombre": "Fallas en la cadena de suministro de software",
+      "estado": "no_evaluada"
+    },
+    {
+      "codigo": "A04:2025",
+      "nombre": "Fallas criptográficas",
+      "estado": "evaluada_en_laboratorio"
+    },
+    {
+      "codigo": "A05:2025",
+      "nombre": "Inyección",
+      "estado": "no_evaluada"
+    },
+    {
+      "codigo": "A06:2025",
+      "nombre": "Diseño inseguro",
+      "estado": "evaluada_en_laboratorio"
+    },
+    {
+      "codigo": "A07:2025",
+      "nombre": "Fallas de autenticación",
+      "estado": "evaluada_en_laboratorio"
+    },
+    {
+      "codigo": "A08:2025",
+      "nombre": "Fallas de integridad del software o los datos",
+      "estado": "no_evaluada"
+    },
+    {
+      "codigo": "A09:2025",
+      "nombre": "Fallas en el registro y las alertas de seguridad",
+      "estado": "no_evaluada"
+    },
+    {
+      "codigo": "A10:2025",
+      "nombre": "Manejo inadecuado de condiciones excepcionales",
+      "estado": "no_evaluada"
+    },
+    {
+      "codigo": "API1:2023",
+      "nombre": "Autorización rota a nivel de objeto",
+      "estado": "evaluada_en_laboratorio"
+    },
+    {
+      "codigo": "API2:2023",
+      "nombre": "Autenticación rota",
+      "estado": "evaluada_en_laboratorio"
+    },
+    {
+      "codigo": "API3:2023",
+      "nombre": "Autorización rota a nivel de propiedades del objeto",
+      "estado": "no_evaluada"
+    },
+    {
+      "codigo": "API4:2023",
+      "nombre": "Consumo de recursos sin restricciones",
+      "estado": "evaluada_en_laboratorio"
+    },
+    {
+      "codigo": "API5:2023",
+      "nombre": "Autorización rota a nivel de función",
+      "estado": "no_evaluada"
+    },
+    {
+      "codigo": "API6:2023",
+      "nombre": "Acceso sin restricciones a flujos de negocio sensibles",
+      "estado": "no_evaluada"
+    },
+    {
+      "codigo": "API7:2023",
+      "nombre": "Falsificación de solicitudes del lado del servidor",
+      "estado": "no_evaluada"
+    },
+    {
+      "codigo": "API8:2023",
+      "nombre": "Configuración de seguridad incorrecta",
+      "estado": "evaluada_en_laboratorio"
+    },
+    {
+      "codigo": "API9:2023",
+      "nombre": "Inventario inadecuado de API",
+      "estado": "no_evaluada"
+    },
+    {
+      "codigo": "API10:2023",
+      "nombre": "Consumo inseguro de API",
+      "estado": "no_evaluada"
+    }
+  ],
+  "inventario": [
+    {
+      "archivo": "services/events-api/package.json",
+      "microservicio": "events-api",
+      "formato": "JSON",
+      "tipo": "manifiesto_dependencias",
+      "unidades_evaluadas": 0
+    },
+    {
+      "archivo": "services/events-api/settings.js",
+      "microservicio": "events-api",
+      "formato": "JavaScript",
+      "tipo": "codigo_fuente",
+      "unidades_evaluadas": 5
+    },
+    {
+      "archivo": "services/ops-api/application.yml",
+      "microservicio": "ops-api",
+      "formato": "YAML",
+      "tipo": "configuracion",
+      "unidades_evaluadas": 4
+    },
+    {
+      "archivo": "services/ops-api/requirements.txt",
+      "microservicio": "ops-api",
+      "formato": "Configuración",
+      "tipo": "manifiesto_dependencias",
+      "unidades_evaluadas": 0
+    }
+  ],
+  "archivos_omitidos": [],
+  "hallazgos": [
+    {
+      "id": "VM-7c70ee0263ca",
+      "microservicio": "ops-api",
+      "archivo": "services/ops-api/application.yml",
+      "linea": 5,
+      "lenguaje": "YAML",
+      "descripcion": "Posible política que omite la expiración de sesión o token.",
+      "evidencia": {
+        "fragmento": "expiration: false",
+        "senales_modelo": [
+          {
+            "caracteristica": "a:expire=false",
+            "aporte_puntos": 18.786
+          },
+          {
+            "caracteristica": "b:expire/false",
+            "aporte_puntos": 18.786
+          },
+          {
+            "caracteristica": "c:expire/false",
+            "aporte_puntos": 18.786
+          },
+          {
+            "caracteristica": "w:expire",
+            "aporte_puntos": 18.539
+          },
+          {
+            "caracteristica": "w:api",
+            "aporte_puntos": -2.524
+          },
+          {
+            "caracteristica": "c:api/false",
+            "aporte_puntos": -1.725
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owasp_2025": [
+        "A07:2025"
+      ],
+      "owasp_api_2023": [
+        "API2:2023"
+      ],
+      "cwe": "CWE-613",
+      "confianza": 0.5967,
+      "severidad": {
+        "nivel": "alta",
+        "justificacion": "Si controla sesiones activas, puede prolongar el uso de una sesión comprometida."
+      },
+      "remediacion": "Exigir expiración explícita, verificarla del lado del servidor y definir invalidación y renovación según el flujo de autenticación.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-c78b311f588e",
+      "microservicio": "ops-api",
+      "archivo": "services/ops-api/application.yml",
+      "linea": 9,
+      "lenguaje": "YAML",
+      "descripcion": "Posible modo de depuración o diagnóstico detallado habilitado.",
+      "evidencia": {
+        "fragmento": "debug: true",
+        "senales_modelo": [
+          {
+            "caracteristica": "a:debug=true",
+            "aporte_puntos": 1.79
+          },
+          {
+            "caracteristica": "b:debug/true",
+            "aporte_puntos": 1.79
+          },
+          {
+            "caracteristica": "c:debug/true",
+            "aporte_puntos": 1.79
+          },
+          {
+            "caracteristica": "c:api/true",
+            "aporte_puntos": 0.476
+          },
+          {
+            "caracteristica": "w:debug",
+            "aporte_puntos": 0.421
+          },
+          {
+            "caracteristica": "w:api",
+            "aporte_puntos": 0.18
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A02:2025",
+        "API8:2023"
+      ],
+      "owasp_2025": [
+        "A02:2025"
+      ],
+      "owasp_api_2023": [
+        "API8:2023"
+      ],
+      "cwe": "CWE-489",
+      "confianza": 0.9967,
+      "severidad": {
+        "nivel": "media",
+        "justificacion": "En un entorno expuesto, el diagnóstico puede revelar detalles internos."
+      },
+      "remediacion": "Desactivar la depuración en despliegues y enviar diagnósticos detallados a registros internos con control de acceso.",
+      "estado": "requiere_verificacion"
+    }
+  ]
+}

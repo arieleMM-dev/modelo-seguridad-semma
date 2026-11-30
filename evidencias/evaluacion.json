@@ -1,0 +1,3742 @@
+{
+  "dataset": {
+    "registros": 745,
+    "proyectos": 29,
+    "familias": 48,
+    "duplicados_exactos": 0,
+    "faltantes_requeridos": 0,
+    "particiones": {
+      "train": 545,
+      "validation": 100,
+      "test": 100
+    },
+    "lenguajes_formatos": {
+      "Python": 387,
+      "TypeScript": 160,
+      "JavaScript": 72,
+      "YAML": 92,
+      "Properties": 34
+    },
+    "clases": {
+      "no vulnerable": 375,
+      "vulnerable": 370
+    },
+    "categorias": {
+      "A01:2025": 74,
+      "A02:2025": 74,
+      "A04:2025": 74,
+      "A06:2025": 74,
+      "A07:2025": 74,
+      "API1:2023": 74,
+      "API2:2023": 74,
+      "API4:2023": 74,
+      "API8:2023": 74
+    },
+    "longitud_caracteres": {
+      "min": 20,
+      "promedio": 63.64,
+      "max": 146
+    },
+    "tipos_fuente": {
+      "contrato_aplicativo": 218,
+      "adaptado_documentacion": 462,
+      "reutilizado": 60,
+      "real_local": 5
+    }
+  },
+  "dimensiones": 663,
+  "hash_dataset": "cf82926ad9a50ccf8bf9ed48898f0b8774d8913f941f35a1da7c51d07bf74e08",
+  "seleccionado": "regresion_logistica",
+  "experimentos_validacion": [
+    {
+      "algoritmo": "regresion_logistica",
+      "hiperparametro": 0.5,
+      "umbral": 0.45,
+      "f1_macro_owasp": 0.7441077441077442,
+      "fp": 10
+    },
+    {
+      "algoritmo": "regresion_logistica",
+      "hiperparametro": 0.5,
+      "umbral": 0.55,
+      "f1_macro_owasp": 0.6296296296296295,
+      "fp": 10
+    },
+    {
+      "algoritmo": "regresion_logistica",
+      "hiperparametro": 0.5,
+      "umbral": 0.65,
+      "f1_macro_owasp": 0.6592592592592593,
+      "fp": 5
+    },
+    {
+      "algoritmo": "regresion_logistica",
+      "hiperparametro": 0.5,
+      "umbral": 0.75,
+      "f1_macro_owasp": 0.6666666666666666,
+      "fp": 4
+    },
+    {
+      "algoritmo": "regresion_logistica",
+      "hiperparametro": 2.0,
+      "umbral": 0.45,
+      "f1_macro_owasp": 0.7737373737373737,
+      "fp": 5
+    },
+    {
+      "algoritmo": "regresion_logistica",
+      "hiperparametro": 2.0,
+      "umbral": 0.55,
+      "f1_macro_owasp": 0.6996632996632997,
+      "fp": 5
+    },
+    {
+      "algoritmo": "regresion_logistica",
+      "hiperparametro": 2.0,
+      "umbral": 0.65,
+      "f1_macro_owasp": 0.6666666666666666,
+      "fp": 4
+    },
+    {
+      "algoritmo": "regresion_logistica",
+      "hiperparametro": 2.0,
+      "umbral": 0.75,
+      "f1_macro_owasp": 0.7037037037037037,
+      "fp": 0
+    },
+    {
+      "algoritmo": "regresion_logistica",
+      "hiperparametro": 8.0,
+      "umbral": 0.45,
+      "f1_macro_owasp": 0.7070707070707071,
+      "fp": 4
+    },
+    {
+      "algoritmo": "regresion_logistica",
+      "hiperparametro": 8.0,
+      "umbral": 0.55,
+      "f1_macro_owasp": 0.7441077441077442,
+      "fp": 0
+    },
+    {
+      "algoritmo": "regresion_logistica",
+      "hiperparametro": 8.0,
+      "umbral": 0.65,
+      "f1_macro_owasp": 0.7037037037037037,
+      "fp": 0
+    },
+    {
+      "algoritmo": "regresion_logistica",
+      "hiperparametro": 8.0,
+      "umbral": 0.75,
+      "f1_macro_owasp": 0.7037037037037037,
+      "fp": 0
+    },
+    {
+      "algoritmo": "random_forest",
+      "hiperparametro": 4,
+      "umbral": 0.45,
+      "f1_macro_owasp": 0.6996632996632997,
+      "fp": 5
+    },
+    {
+      "algoritmo": "random_forest",
+      "hiperparametro": 4,
+      "umbral": 0.55,
+      "f1_macro_owasp": 0.67003367003367,
+      "fp": 4
+    },
+    {
+      "algoritmo": "random_forest",
+      "hiperparametro": 4,
+      "umbral": 0.65,
+      "f1_macro_owasp": 0.4444444444444444,
+      "fp": 0
+    },
+    {
+      "algoritmo": "random_forest",
+      "hiperparametro": 4,
+      "umbral": 0.75,
+      "f1_macro_owasp": 0.37037037037037035,
+      "fp": 0
+    },
+    {
+      "algoritmo": "random_forest",
+      "hiperparametro": 8,
+      "umbral": 0.45,
+      "f1_macro_owasp": 0.6996632996632997,
+      "fp": 5
+    },
+    {
+      "algoritmo": "random_forest",
+      "hiperparametro": 8,
+      "umbral": 0.55,
+      "f1_macro_owasp": 0.632996632996633,
+      "fp": 0
+    },
+    {
+      "algoritmo": "random_forest",
+      "hiperparametro": 8,
+      "umbral": 0.65,
+      "f1_macro_owasp": 0.5925925925925926,
+      "fp": 0
+    },
+    {
+      "algoritmo": "random_forest",
+      "hiperparametro": 8,
+      "umbral": 0.75,
+      "f1_macro_owasp": 0.4444444444444444,
+      "fp": 0
+    },
+    {
+      "algoritmo": "random_forest",
+      "hiperparametro": 12,
+      "umbral": 0.45,
+      "f1_macro_owasp": 0.6996632996632997,
+      "fp": 5
+    },
+    {
+      "algoritmo": "random_forest",
+      "hiperparametro": 12,
+      "umbral": 0.55,
+      "f1_macro_owasp": 0.7070707070707071,
+      "fp": 0
+    },
+    {
+      "algoritmo": "random_forest",
+      "hiperparametro": 12,
+      "umbral": 0.65,
+      "f1_macro_owasp": 0.5925925925925926,
+      "fp": 0
+    },
+    {
+      "algoritmo": "random_forest",
+      "hiperparametro": 12,
+      "umbral": 0.75,
+      "f1_macro_owasp": 0.4444444444444444,
+      "fp": 0
+    }
+  ],
+  "algoritmos": {
+    "regresion_logistica": {
+      "configuracion": {
+        "algoritmo": "regresion_logistica",
+        "hiperparametro": 2.0,
+        "umbral": 0.45,
+        "f1_macro_owasp": 0.7737373737373737,
+        "fp": 5
+      },
+      "train": {
+        "registros": 545,
+        "binary": {
+          "macro_f1": 0.9132743362831859,
+          "per_label": {
+            "vulnerable": {
+              "precision": 0.8745762711864407,
+              "recall": 0.9555555555555556,
+              "f1": 0.9132743362831859,
+              "tp": 258,
+              "fp": 37,
+              "fn": 12,
+              "tn": 238,
+              "support": 270,
+              "matrix": [
+                [
+                  238,
+                  37
+                ],
+                [
+                  12,
+                  258
+                ]
+              ]
+            }
+          }
+        },
+        "patterns": {
+          "macro_f1": 0.9179615705931494,
+          "per_label": {
+            "ownership": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "debug": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "transport": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "rate_limit": {
+              "precision": 0.7777777777777778,
+              "recall": 0.7777777777777778,
+              "f1": 0.7777777777777778,
+              "tp": 42,
+              "fp": 12,
+              "fn": 12,
+              "tn": 479,
+              "support": 54,
+              "matrix": [
+                [
+                  479,
+                  12
+                ],
+                [
+                  12,
+                  42
+                ]
+              ]
+            },
+            "expiration": {
+              "precision": 0.6835443037974683,
+              "recall": 1.0,
+              "f1": 0.8120300751879699,
+              "tp": 54,
+              "fp": 25,
+              "fn": 0,
+              "tn": 466,
+              "support": 54,
+              "matrix": [
+                [
+                  466,
+                  25
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            }
+          }
+        },
+        "owasp": {
+          "macro_f1": 0.9088461895479438,
+          "per_label": {
+            "A01:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "A02:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "A04:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "A06:2025": {
+              "precision": 0.7777777777777778,
+              "recall": 0.7777777777777778,
+              "f1": 0.7777777777777778,
+              "tp": 42,
+              "fp": 12,
+              "fn": 12,
+              "tn": 479,
+              "support": 54,
+              "matrix": [
+                [
+                  479,
+                  12
+                ],
+                [
+                  12,
+                  42
+                ]
+              ]
+            },
+            "A07:2025": {
+              "precision": 0.6835443037974683,
+              "recall": 1.0,
+              "f1": 0.8120300751879699,
+              "tp": 54,
+              "fp": 25,
+              "fn": 0,
+              "tn": 466,
+              "support": 54,
+              "matrix": [
+                [
+                  466,
+                  25
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "API1:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "API2:2023": {
+              "precision": 0.6835443037974683,
+              "recall": 1.0,
+              "f1": 0.8120300751879699,
+              "tp": 54,
+              "fp": 25,
+              "fn": 0,
+              "tn": 466,
+              "support": 54,
+              "matrix": [
+                [
+                  466,
+                  25
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "API4:2023": {
+              "precision": 0.7777777777777778,
+              "recall": 0.7777777777777778,
+              "f1": 0.7777777777777778,
+              "tp": 42,
+              "fp": 12,
+              "fn": 12,
+              "tn": 479,
+              "support": 54,
+              "matrix": [
+                [
+                  479,
+                  12
+                ],
+                [
+                  12,
+                  42
+                ]
+              ]
+            },
+            "API8:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            }
+          }
+        },
+        "categorias_no_evaluadas": [
+          "A03:2025",
+          "A05:2025",
+          "A08:2025",
+          "A09:2025",
+          "A10:2025",
+          "API10:2023",
+          "API3:2023",
+          "API5:2023",
+          "API6:2023",
+          "API7:2023",
+          "API9:2023"
+        ],
+        "errores": [
+          {
+            "id": "modern-rate_limit-0-catalog-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-0-dispatch-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-0-finance-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-0-assets-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-0-logistics-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-0-members-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-0-warehouse-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-0-audit-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-0-schedule-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-0-support-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-0-operations-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-0-payroll-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-1-catalog-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-dispatch-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-finance-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-assets-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-logistics-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-members-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-warehouse-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-audit-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-schedule-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-support-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-operations-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-payroll-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-expiration-0-catalog-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-0-dispatch-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-0-finance-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-0-assets-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-0-logistics-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-0-members-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-0-warehouse-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-0-audit-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-0-schedule-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-0-support-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-0-operations-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-0-payroll-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-1-catalog-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "JavaScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-1-dispatch-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "JavaScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-1-finance-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "JavaScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-1-assets-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "JavaScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-1-logistics-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "JavaScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-1-members-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "JavaScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-1-warehouse-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "JavaScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-1-audit-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "JavaScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-1-schedule-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "JavaScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-1-support-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "JavaScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-1-operations-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "JavaScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-1-payroll-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "JavaScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "local-jwt.strategy-expiration-27",
+            "fuente": "real_local",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          }
+        ]
+      },
+      "validation": {
+        "registros": 100,
+        "binary": {
+          "macro_f1": 0.8541666666666666,
+          "per_label": {
+            "vulnerable": {
+              "precision": 0.8913043478260869,
+              "recall": 0.82,
+              "f1": 0.8541666666666666,
+              "tp": 41,
+              "fp": 5,
+              "fn": 9,
+              "tn": 45,
+              "support": 50,
+              "matrix": [
+                [
+                  45,
+                  5
+                ],
+                [
+                  9,
+                  41
+                ]
+              ]
+            }
+          }
+        },
+        "patterns": {
+          "macro_f1": 0.7963636363636364,
+          "per_label": {
+            "ownership": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "debug": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "transport": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "rate_limit": {
+              "precision": 1.0,
+              "recall": 0.1,
+              "f1": 0.18181818181818182,
+              "tp": 1,
+              "fp": 0,
+              "fn": 9,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  9,
+                  1
+                ]
+              ]
+            },
+            "expiration": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "f1": 0.8,
+              "tp": 10,
+              "fp": 5,
+              "fn": 0,
+              "tn": 85,
+              "support": 10,
+              "matrix": [
+                [
+                  85,
+                  5
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            }
+          }
+        },
+        "owasp": {
+          "macro_f1": 0.7737373737373737,
+          "per_label": {
+            "A01:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "A02:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "A04:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "A06:2025": {
+              "precision": 1.0,
+              "recall": 0.1,
+              "f1": 0.18181818181818182,
+              "tp": 1,
+              "fp": 0,
+              "fn": 9,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  9,
+                  1
+                ]
+              ]
+            },
+            "A07:2025": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "f1": 0.8,
+              "tp": 10,
+              "fp": 5,
+              "fn": 0,
+              "tn": 85,
+              "support": 10,
+              "matrix": [
+                [
+                  85,
+                  5
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "API1:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "API2:2023": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "f1": 0.8,
+              "tp": 10,
+              "fp": 5,
+              "fn": 0,
+              "tn": 85,
+              "support": 10,
+              "matrix": [
+                [
+                  85,
+                  5
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "API4:2023": {
+              "precision": 1.0,
+              "recall": 0.1,
+              "f1": 0.18181818181818182,
+              "tp": 1,
+              "fp": 0,
+              "fn": 9,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  9,
+                  1
+                ]
+              ]
+            },
+            "API8:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            }
+          }
+        },
+        "categorias_no_evaluadas": [
+          "A03:2025",
+          "A05:2025",
+          "A08:2025",
+          "A09:2025",
+          "A10:2025",
+          "API10:2023",
+          "API3:2023",
+          "API5:2023",
+          "API6:2023",
+          "API7:2023",
+          "API9:2023"
+        ],
+        "errores": [
+          {
+            "id": "modern-rate_limit-4-library-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-4-claims-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-4-events-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-4-partners-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-5-library-1",
+            "fuente": "contrato_aplicativo",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-5-claims-1",
+            "fuente": "contrato_aplicativo",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-5-events-1",
+            "fuente": "contrato_aplicativo",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-5-partners-1",
+            "fuente": "contrato_aplicativo",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-5-stock-1",
+            "fuente": "contrato_aplicativo",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-expiration-4-library-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-4-claims-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-4-events-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-4-partners-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-4-stock-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          }
+        ]
+      },
+      "test": {
+        "registros": 100,
+        "binary": {
+          "macro_f1": 0.8288288288288288,
+          "per_label": {
+            "vulnerable": {
+              "precision": 0.7540983606557377,
+              "recall": 0.92,
+              "f1": 0.8288288288288288,
+              "tp": 46,
+              "fp": 15,
+              "fn": 4,
+              "tn": 35,
+              "support": 50,
+              "matrix": [
+                [
+                  35,
+                  15
+                ],
+                [
+                  4,
+                  46
+                ]
+              ]
+            }
+          }
+        },
+        "patterns": {
+          "macro_f1": 0.8476190476190476,
+          "per_label": {
+            "ownership": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "debug": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "transport": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "rate_limit": {
+              "precision": 0.5454545454545454,
+              "recall": 0.6,
+              "f1": 0.5714285714285714,
+              "tp": 6,
+              "fp": 5,
+              "fn": 4,
+              "tn": 85,
+              "support": 10,
+              "matrix": [
+                [
+                  85,
+                  5
+                ],
+                [
+                  4,
+                  6
+                ]
+              ]
+            },
+            "expiration": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.6666666666666666,
+              "tp": 10,
+              "fp": 10,
+              "fn": 0,
+              "tn": 80,
+              "support": 10,
+              "matrix": [
+                [
+                  80,
+                  10
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            }
+          }
+        },
+        "owasp": {
+          "macro_f1": 0.8306878306878307,
+          "per_label": {
+            "A01:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "A02:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "A04:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "A06:2025": {
+              "precision": 0.5454545454545454,
+              "recall": 0.6,
+              "f1": 0.5714285714285714,
+              "tp": 6,
+              "fp": 5,
+              "fn": 4,
+              "tn": 85,
+              "support": 10,
+              "matrix": [
+                [
+                  85,
+                  5
+                ],
+                [
+                  4,
+                  6
+                ]
+              ]
+            },
+            "A07:2025": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.6666666666666666,
+              "tp": 10,
+              "fp": 10,
+              "fn": 0,
+              "tn": 80,
+              "support": 10,
+              "matrix": [
+                [
+                  80,
+                  10
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "API1:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "API2:2023": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.6666666666666666,
+              "tp": 10,
+              "fp": 10,
+              "fn": 0,
+              "tn": 80,
+              "support": 10,
+              "matrix": [
+                [
+                  80,
+                  10
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "API4:2023": {
+              "precision": 0.5454545454545454,
+              "recall": 0.6,
+              "f1": 0.5714285714285714,
+              "tp": 6,
+              "fp": 5,
+              "fn": 4,
+              "tn": 85,
+              "support": 10,
+              "matrix": [
+                [
+                  85,
+                  5
+                ],
+                [
+                  4,
+                  6
+                ]
+              ]
+            },
+            "API8:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            }
+          }
+        },
+        "categorias_no_evaluadas": [
+          "A03:2025",
+          "A05:2025",
+          "A08:2025",
+          "A09:2025",
+          "A10:2025",
+          "API10:2023",
+          "API3:2023",
+          "API5:2023",
+          "API6:2023",
+          "API7:2023",
+          "API9:2023"
+        ],
+        "errores": [
+          {
+            "id": "modern-rate_limit-6-fleet-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-6-clinic-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-6-factors-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-6-housing-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-6-maintenance-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-7-fleet-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-7-clinic-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-7-factors-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-7-housing-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-expiration-6-fleet-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-6-clinic-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-6-factors-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-6-housing-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-6-maintenance-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-7-fleet-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-7-clinic-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-7-factors-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-7-housing-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-expiration-7-maintenance-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [
+              "A07:2025",
+              "API2:2023"
+            ],
+            "falsos_negativos": []
+          }
+        ]
+      }
+    },
+    "random_forest": {
+      "configuracion": {
+        "algoritmo": "random_forest",
+        "hiperparametro": 12,
+        "umbral": 0.55,
+        "f1_macro_owasp": 0.7070707070707071,
+        "fp": 0
+      },
+      "train": {
+        "registros": 545,
+        "binary": {
+          "macro_f1": 0.9754253308128544,
+          "per_label": {
+            "vulnerable": {
+              "precision": 0.9961389961389961,
+              "recall": 0.9555555555555556,
+              "f1": 0.9754253308128544,
+              "tp": 258,
+              "fp": 1,
+              "fn": 12,
+              "tn": 274,
+              "support": 270,
+              "matrix": [
+                [
+                  274,
+                  1
+                ],
+                [
+                  12,
+                  258
+                ]
+              ]
+            }
+          }
+        },
+        "patterns": {
+          "macro_f1": 0.9731958762886599,
+          "per_label": {
+            "ownership": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "debug": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "transport": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "rate_limit": {
+              "precision": 0.9767441860465116,
+              "recall": 0.7777777777777778,
+              "f1": 0.865979381443299,
+              "tp": 42,
+              "fp": 1,
+              "fn": 12,
+              "tn": 490,
+              "support": 54,
+              "matrix": [
+                [
+                  490,
+                  1
+                ],
+                [
+                  12,
+                  42
+                ]
+              ]
+            },
+            "expiration": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            }
+          }
+        },
+        "owasp": {
+          "macro_f1": 0.9702176403207332,
+          "per_label": {
+            "A01:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "A02:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "A04:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "A06:2025": {
+              "precision": 0.9767441860465116,
+              "recall": 0.7777777777777778,
+              "f1": 0.865979381443299,
+              "tp": 42,
+              "fp": 1,
+              "fn": 12,
+              "tn": 490,
+              "support": 54,
+              "matrix": [
+                [
+                  490,
+                  1
+                ],
+                [
+                  12,
+                  42
+                ]
+              ]
+            },
+            "A07:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "API1:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "API2:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            },
+            "API4:2023": {
+              "precision": 0.9767441860465116,
+              "recall": 0.7777777777777778,
+              "f1": 0.865979381443299,
+              "tp": 42,
+              "fp": 1,
+              "fn": 12,
+              "tn": 490,
+              "support": 54,
+              "matrix": [
+                [
+                  490,
+                  1
+                ],
+                [
+                  12,
+                  42
+                ]
+              ]
+            },
+            "API8:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 54,
+              "fp": 0,
+              "fn": 0,
+              "tn": 491,
+              "support": 54,
+              "matrix": [
+                [
+                  491,
+                  0
+                ],
+                [
+                  0,
+                  54
+                ]
+              ]
+            }
+          }
+        },
+        "categorias_no_evaluadas": [
+          "A03:2025",
+          "A05:2025",
+          "A08:2025",
+          "A09:2025",
+          "A10:2025",
+          "API10:2023",
+          "API3:2023",
+          "API5:2023",
+          "API6:2023",
+          "API7:2023",
+          "API9:2023"
+        ],
+        "errores": [
+          {
+            "id": "modern-rate_limit-0-members-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-1-catalog-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-dispatch-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-finance-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-assets-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-logistics-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-members-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-warehouse-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-audit-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-schedule-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-support-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-operations-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-1-payroll-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          }
+        ]
+      },
+      "validation": {
+        "registros": 100,
+        "binary": {
+          "macro_f1": 0.7654320987654321,
+          "per_label": {
+            "vulnerable": {
+              "precision": 1.0,
+              "recall": 0.62,
+              "f1": 0.7654320987654321,
+              "tp": 31,
+              "fp": 0,
+              "fn": 19,
+              "tn": 50,
+              "support": 50,
+              "matrix": [
+                [
+                  50,
+                  0
+                ],
+                [
+                  19,
+                  31
+                ]
+              ]
+            }
+          }
+        },
+        "patterns": {
+          "macro_f1": 0.703030303030303,
+          "per_label": {
+            "ownership": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "debug": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666,
+              "tp": 5,
+              "fp": 0,
+              "fn": 5,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "transport": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666,
+              "tp": 5,
+              "fp": 0,
+              "fn": 5,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "rate_limit": {
+              "precision": 1.0,
+              "recall": 0.1,
+              "f1": 0.18181818181818182,
+              "tp": 1,
+              "fp": 0,
+              "fn": 9,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  9,
+                  1
+                ]
+              ]
+            },
+            "expiration": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            }
+          }
+        },
+        "owasp": {
+          "macro_f1": 0.7070707070707071,
+          "per_label": {
+            "A01:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "A02:2025": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666,
+              "tp": 5,
+              "fp": 0,
+              "fn": 5,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "A04:2025": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666,
+              "tp": 5,
+              "fp": 0,
+              "fn": 5,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "A06:2025": {
+              "precision": 1.0,
+              "recall": 0.1,
+              "f1": 0.18181818181818182,
+              "tp": 1,
+              "fp": 0,
+              "fn": 9,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  9,
+                  1
+                ]
+              ]
+            },
+            "A07:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "API1:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "API2:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "API4:2023": {
+              "precision": 1.0,
+              "recall": 0.1,
+              "f1": 0.18181818181818182,
+              "tp": 1,
+              "fp": 0,
+              "fn": 9,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  9,
+                  1
+                ]
+              ]
+            },
+            "API8:2023": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666,
+              "tp": 5,
+              "fp": 0,
+              "fn": 5,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            }
+          }
+        },
+        "categorias_no_evaluadas": [
+          "A03:2025",
+          "A05:2025",
+          "A08:2025",
+          "A09:2025",
+          "A10:2025",
+          "API10:2023",
+          "API3:2023",
+          "API5:2023",
+          "API6:2023",
+          "API7:2023",
+          "API9:2023"
+        ],
+        "errores": [
+          {
+            "id": "modern-debug-5-library-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "YAML",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A02:2025",
+              "API8:2023"
+            ]
+          },
+          {
+            "id": "modern-debug-5-claims-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "YAML",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A02:2025",
+              "API8:2023"
+            ]
+          },
+          {
+            "id": "modern-debug-5-events-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "YAML",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A02:2025",
+              "API8:2023"
+            ]
+          },
+          {
+            "id": "modern-debug-5-partners-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "YAML",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A02:2025",
+              "API8:2023"
+            ]
+          },
+          {
+            "id": "modern-debug-5-stock-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "YAML",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A02:2025",
+              "API8:2023"
+            ]
+          },
+          {
+            "id": "modern-transport-4-library-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A04:2025"
+            ]
+          },
+          {
+            "id": "modern-transport-4-claims-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A04:2025"
+            ]
+          },
+          {
+            "id": "modern-transport-4-events-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A04:2025"
+            ]
+          },
+          {
+            "id": "modern-transport-4-partners-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A04:2025"
+            ]
+          },
+          {
+            "id": "modern-transport-4-stock-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A04:2025"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-4-library-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-4-claims-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-4-events-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-4-partners-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-5-library-1",
+            "fuente": "contrato_aplicativo",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-5-claims-1",
+            "fuente": "contrato_aplicativo",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-5-events-1",
+            "fuente": "contrato_aplicativo",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-5-partners-1",
+            "fuente": "contrato_aplicativo",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-5-stock-1",
+            "fuente": "contrato_aplicativo",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          }
+        ]
+      },
+      "test": {
+        "registros": 100,
+        "binary": {
+          "macro_f1": 0.9108910891089109,
+          "per_label": {
+            "vulnerable": {
+              "precision": 0.9019607843137255,
+              "recall": 0.92,
+              "f1": 0.9108910891089109,
+              "tp": 46,
+              "fp": 5,
+              "fn": 4,
+              "tn": 45,
+              "support": 50,
+              "matrix": [
+                [
+                  45,
+                  5
+                ],
+                [
+                  4,
+                  46
+                ]
+              ]
+            }
+          }
+        },
+        "patterns": {
+          "macro_f1": 0.9142857142857143,
+          "per_label": {
+            "ownership": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "debug": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "transport": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "rate_limit": {
+              "precision": 0.5454545454545454,
+              "recall": 0.6,
+              "f1": 0.5714285714285714,
+              "tp": 6,
+              "fp": 5,
+              "fn": 4,
+              "tn": 85,
+              "support": 10,
+              "matrix": [
+                [
+                  85,
+                  5
+                ],
+                [
+                  4,
+                  6
+                ]
+              ]
+            },
+            "expiration": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            }
+          }
+        },
+        "owasp": {
+          "macro_f1": 0.9047619047619047,
+          "per_label": {
+            "A01:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "A02:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "A04:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "A06:2025": {
+              "precision": 0.5454545454545454,
+              "recall": 0.6,
+              "f1": 0.5714285714285714,
+              "tp": 6,
+              "fp": 5,
+              "fn": 4,
+              "tn": 85,
+              "support": 10,
+              "matrix": [
+                [
+                  85,
+                  5
+                ],
+                [
+                  4,
+                  6
+                ]
+              ]
+            },
+            "A07:2025": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "API1:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "API2:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            },
+            "API4:2023": {
+              "precision": 0.5454545454545454,
+              "recall": 0.6,
+              "f1": 0.5714285714285714,
+              "tp": 6,
+              "fp": 5,
+              "fn": 4,
+              "tn": 85,
+              "support": 10,
+              "matrix": [
+                [
+                  85,
+                  5
+                ],
+                [
+                  4,
+                  6
+                ]
+              ]
+            },
+            "API8:2023": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "tn": 90,
+              "support": 10,
+              "matrix": [
+                [
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  10
+                ]
+              ]
+            }
+          }
+        },
+        "categorias_no_evaluadas": [
+          "A03:2025",
+          "A05:2025",
+          "A08:2025",
+          "A09:2025",
+          "A10:2025",
+          "API10:2023",
+          "API3:2023",
+          "API5:2023",
+          "API6:2023",
+          "API7:2023",
+          "API9:2023"
+        ],
+        "errores": [
+          {
+            "id": "modern-rate_limit-6-fleet-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-6-clinic-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-6-factors-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-6-housing-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-6-maintenance-0",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "TypeScript",
+            "falsos_positivos": [
+              "A06:2025",
+              "API4:2023"
+            ],
+            "falsos_negativos": []
+          },
+          {
+            "id": "modern-rate_limit-7-fleet-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-7-clinic-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-7-factors-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          },
+          {
+            "id": "modern-rate_limit-7-housing-1",
+            "fuente": "adaptado_documentacion",
+            "lenguaje": "Python",
+            "falsos_positivos": [],
+            "falsos_negativos": [
+              "A06:2025",
+              "API4:2023"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "linea_base_sin_alertas": {
+    "macro_f1": 0.0,
+    "per_label": {
+      "A01:2025": {
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 90,
+        "support": 10,
+        "matrix": [
+          [
+            90,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "A02:2025": {
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 90,
+        "support": 10,
+        "matrix": [
+          [
+            90,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "A04:2025": {
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 90,
+        "support": 10,
+        "matrix": [
+          [
+            90,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "A06:2025": {
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 90,
+        "support": 10,
+        "matrix": [
+          [
+            90,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "A07:2025": {
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 90,
+        "support": 10,
+        "matrix": [
+          [
+            90,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "API1:2023": {
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 90,
+        "support": 10,
+        "matrix": [
+          [
+            90,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "API2:2023": {
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 90,
+        "support": 10,
+        "matrix": [
+          [
+            90,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "API4:2023": {
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 90,
+        "support": 10,
+        "matrix": [
+          [
+            90,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "API8:2023": {
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 90,
+        "support": 10,
+        "matrix": [
+          [
+            90,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "criterio": "F1 macro OWASP de validación, menos falsos positivos binarios, umbral más cercano a 0.55 y regresión logística si continúa el empate.",
+  "proyectos_reservados": {
+    "proyecto-reservado": {
+      "microservicios": 3,
+      "archivos_analizados": 8,
+      "archivos_omitidos": 0,
+      "lenguajes_y_formatos": [
+        "Configuración",
+        "JSON",
+        "JavaScript",
+        "Python",
+        "TOML",
+        "YAML"
+      ],
+      "hallazgos_potenciales": 5,
+      "pendientes_de_revision": 0,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsos_positivos": [],
+      "falsos_negativos": [],
+      "categorias_web_demostradas": [
+        "A01:2025",
+        "A02:2025",
+        "A04:2025",
+        "A06:2025",
+        "A07:2025"
+      ],
+      "categorias_api_demostradas": [
+        "API1:2023",
+        "API2:2023",
+        "API4:2023",
+        "API8:2023"
+      ]
+    },
+    "proyecto-contraste": {
+      "microservicios": 2,
+      "archivos_analizados": 4,
+      "archivos_omitidos": 0,
+      "lenguajes_y_formatos": [
+        "Configuración",
+        "JSON",
+        "JavaScript",
+        "YAML"
+      ],
+      "hallazgos_potenciales": 2,
+      "pendientes_de_revision": 0,
+      "tp": 4,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.4444444444444444,
+      "f1": 0.6153846153846154,
+      "falsos_positivos": [],
+      "falsos_negativos": [
+        [
+          "services/events-api/settings.js",
+          1,
+          "A07:2025"
+        ],
+        [
+          "services/events-api/settings.js",
+          1,
+          "API2:2023"
+        ],
+        [
+          "services/events-api/settings.js",
+          2,
+          "A06:2025"
+        ],
+        [
+          "services/events-api/settings.js",
+          2,
+          "API4:2023"
+        ],
+        [
+          "services/events-api/settings.js",
+          3,
+          "A04:2025"
+        ]
+      ],
+      "categorias_web_demostradas": [
+        "A02:2025",
+        "A07:2025"
+      ],
+      "categorias_api_demostradas": [
+        "API2:2023",
+        "API8:2023"
+      ]
+    }
+  }
+}
