@@ -30,6 +30,8 @@ Raíz del repositorio → inventario y descubrimiento de servicios
 
 El descubrimiento usa contextos locales de Compose, manifiestos y estructura de carpetas. Registra la raíz y el servicio más específico para cada archivo. Python y JavaScript se ejercitan en la demostración y TypeScript se incluye en el corpus. Los manifiestos y formatos de configuración se leen como texto con un subconjunto de contexto YAML. Las dependencias se inspeccionan como declaraciones de texto. No hay consulta de vulnerabilidades de paquetes ni validación completa de OpenAPI. Cada archivo informa cuántas unidades entraron al análisis. Los artefactos suministrados por el repositorio analizado se leen localmente como datos.
 
+En la revisión final, el escáner reutiliza los tokens de cada fragmento elegible y normaliza una sola vez el texto del manifiesto para identificar frameworks. La CLI y el generador de reportes comparten la validación de archivos de salida. Las predicciones, sus explicaciones y los reportes JSON comparados conservaron sus resultados.
+
 La asignación multietiqueta parte de los patrones predichos y aplica el mapeo documentado. Una etiqueta de API requiere contexto estimado de API. El catálogo indica qué patrones han sido entrenados en cada categoría. El HTML distingue con una insignia los cinco patrones escogidos para la consigna y facilita filtrar la ampliación. La confianza es el puntaje sin calibrar de la predicción. La severidad describe impacto condicionado al contexto de despliegue y tiene justificación propia. El HTML y el JSON incluyen identificador, microservicio, archivo, línea, problema, evidencia, categorías, CWE cuando se establece, confianza, severidad, remediación y estado.
 
 ## Resultados
@@ -54,6 +56,8 @@ El proyecto reservado demuestra **A01, A02, A04, A06 y A07** y **API1, API2, API
 La [skill OWASP de Microsoft HVE Core](https://github.com/microsoft/hve-core/blob/main/.github/skills/security/owasp-top-10/SKILL.md) aporta referencias de OWASP Web 2025. El reporte de demostración contrasta el modelo con una revisión documental guiada de tres archivos. Encontró **cinco coincidencias** por archivo, línea y categoría en ese alcance. La información importada conserva procedencia, alcance y huella de la instantánea. [Revisión importada](../demostracion/revision_hve.json) · [Reporte HTML](../evidencias/proyecto-reservado/analisis.html#comparacion)
 
 La CLI ofrece una revisión automática independiente mediante `scan --hve`. Usa un GitHub Copilot CLI autenticado y referencias defensivas de una revisión fija de HVE Core. Agrupa los archivos de la misma instantánea del escaneo y valida la estructura, ubicación y categoría de cada resultado. El HTML muestra el alcance comparado y los casos exclusivos de cada método. La revisión automática exige autorización para enviar el código elegible a Copilot. Los resultados de HVE quedan fuera del entrenamiento y la evaluación SEMMA. Las diferencias requieren anotaciones independientes para estimar precisión o recall.
+
+La revisión con HVE Core admite hasta 12 lotes de 60.000 bytes, con un máximo de 115 segundos por lote y 360 segundos en total.
 
 ## Trazabilidad de la consigna
 
