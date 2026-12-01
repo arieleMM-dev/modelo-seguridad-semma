@@ -8,8 +8,8 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from .catalog import CONTROLS, STANDARDS, categories
-from .features import api_context, eligible, evidence, without_comment
+from .catalog import CONTROLS, LAB_CODES, LAB_PATTERNS, STANDARDS, categories
+from .features import api_context, eligible, evidence, tokens, without_comment
 from .model import predict
 
 COMPOSE = {"compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml"}
@@ -201,11 +201,12 @@ def units(path, source):
                 parents.append((depth, line.strip()[:-1]))
                 continue
         context = " ".join([*(value for _, value in parents), line.strip()])
-        if eligible(context):
-            yield number, context, line
+        words = tokens(context)
+        if eligible(words):
+            yield number, context, line, words
 
 
-def scan(root, model, standards, output):
+def scan(root, model, standards, output, *, on_source=None):
     skipped = []
     paths = list(walk(root, output, skipped))
     compose = {path: source_text(path) for path in paths if path.name in COMPOSE}
@@ -214,6 +215,7 @@ def scan(root, model, standards, output):
     selected_catalog = {code: title for standard in standards for code, title in STANDARDS[standard].items()}
     coverage = {code for control in CONTROLS.values() for code in (control.web, control.api) if code}
     findings = []
+    snapshot = hashlib.sha256()
     inventory = []
     languages = set()
     service_languages = {service.name: set() for service in services}
@@ -232,14 +234,18 @@ def scan(root, model, standards, output):
             if kind == "codigo_fuente":
                 service_languages[service].add(language)
             if kind == "manifiesto_dependencias":
+                normalized_source = source.lower()
                 for framework, marker in FRAMEWORKS.items():
-                    if re.search(r"(?<![\w.-])" + re.escape(marker) + r"(?![\w.-])", source.lower()):
+                    if re.search(r"(?<![\w.-])" + re.escape(marker) + r"(?![\w.-])", normalized_source):
                         service_frameworks[service].add(framework)
+        if on_source is not None:
+            on_source(relative, language, source)
+        snapshot.update(relative.encode("utf-8") + b"\0" + hashlib.sha256(source.encode("utf-8")).digest())
         is_api = kind == "definicion_api" or api_context(relative, source)
         checked = 0
-        for line, context, original in units(path, source):
+        for line, context, original, words in units(path, source):
             checked += 1
-            for label, confidence, categorized, signals in predict(model, context, include_pending=True):
+            for label, confidence, categorized, signals in predict(model, context, include_pending=True, words=words):
                 control = CONTROLS[label]
                 codes = [code for code in categories(label, is_api) if code in selected_catalog]
                 if not codes:
@@ -257,17 +263,21 @@ def scan(root, model, standards, output):
                     "categorias_owasp": codes if categorized else [],
                     "owasp_2025": [code for code in codes if code.endswith(":2025")] if categorized else [],
                     "owasp_api_2023": [code for code in codes if code.endswith(":2023")] if categorized else [],
-                    "cwe": control.cwe if categorized else None,
+                    "cwe": (control.cwe or None) if categorized else None,
+                    "patron": label if categorized else None,
+                    "alcance": ("consigna" if label in LAB_PATTERNS else "ampliacion") if categorized else None,
                     "confianza": round(confidence, 4), "severidad": severity,
                     "remediacion": control.remediation if categorized else "Revisar el contexto y corroborar el control efectivo.",
                     "estado": "requiere_verificacion" if categorized else "pendiente_de_revision",
                 })
         inventory.append({"archivo": relative, "microservicio": service,
-                          "formato": language, "tipo": kind, "unidades_evaluadas": checked})
+                          "formato": language, "tipo": kind, "lineas": len(source.splitlines()),
+                          "unidades_evaluadas": checked})
     return {
-        "version_reporte": 1, "proyecto": root.name, "estandares": list(standards),
+        "version_reporte": 2, "proyecto": root.name, "estandares": list(standards),
+        "huella_analisis": snapshot.hexdigest(),
         "modelo": {"algoritmo": model["algorithm"], "version": model["version"],
-                   "huella_dataset": model["dataset_sha256"]},
+                   "huella_dataset": model["dataset_sha256"], "patrones_entrenados": len(model["classifiers"])},
         "resumen": {
             "microservicios": len(services), "archivos_analizados": len(inventory),
             "archivos_omitidos": len(skipped), "lenguajes_y_formatos": sorted(languages),
@@ -282,7 +292,9 @@ def scan(root, model, standards, output):
         ],
         "catalogo": [
             {"codigo": code, "nombre": title,
-             "estado": "evaluada_en_laboratorio" if code in coverage else "no_evaluada"}
+             "estado": "con_patrones_entrenados" if code in coverage else "no_evaluada",
+             "consigna": code in LAB_CODES,
+             "patrones": [name for name, control in CONTROLS.items() if code in (control.web, control.api)]}
             for code, title in selected_catalog.items()
         ],
         "inventario": inventory, "archivos_omitidos": skipped, "hallazgos": findings,

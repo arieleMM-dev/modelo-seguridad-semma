@@ -1,14 +1,16 @@
 {
-  "version_reporte": 1,
+  "version_reporte": 2,
   "proyecto": "proyecto-reservado",
   "estandares": [
     "owasp2025",
     "api2023"
   ],
+  "huella_analisis": "be27caa5ad3b71a6885a25b7f4c3029b325b464b8754e600036e405a733abc1b",
   "modelo": {
-    "algoritmo": "regresion_logistica",
-    "version": 2,
-    "huella_dataset": "cf82926ad9a50ccf8bf9ed48898f0b8774d8913f941f35a1da7c51d07bf74e08"
+    "algoritmo": "random_forest",
+    "version": 3,
+    "huella_dataset": "6a7df06e5b926e487647dda510166f99cee5dcb054e033916895cefceb9e255e",
+    "patrones_entrenados": 21
   },
   "resumen": {
     "microservicios": 3,
@@ -22,8 +24,8 @@
       "TOML",
       "YAML"
     ],
-    "hallazgos_potenciales": 5,
-    "pendientes_de_revision": 0
+    "hallazgos_potenciales": 6,
+    "pendientes_de_revision": 1
   },
   "microservicios": [
     {
@@ -56,102 +58,196 @@
     {
       "codigo": "A01:2025",
       "nombre": "Control de acceso roto",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "ownership",
+        "property_access",
+        "function_access",
+        "outbound_destination"
+      ]
     },
     {
       "codigo": "A02:2025",
       "nombre": "Configuración de seguridad incorrecta",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "debug",
+        "api_inventory"
+      ]
     },
     {
       "codigo": "A03:2025",
       "nombre": "Fallas en la cadena de suministro de software",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "supply_chain"
+      ]
     },
     {
       "codigo": "A04:2025",
       "nombre": "Fallas criptográficas",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "transport",
+        "tls_peer",
+        "session_cookie"
+      ]
     },
     {
       "codigo": "A05:2025",
       "nombre": "Inyección",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "sql_binding",
+        "html_escape"
+      ]
     },
     {
       "codigo": "A06:2025",
       "nombre": "Diseño inseguro",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "rate_limit",
+        "business_flow",
+        "request_size"
+      ]
     },
     {
       "codigo": "A07:2025",
       "nombre": "Fallas de autenticación",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "expiration",
+        "jwt_signature"
+      ]
     },
     {
       "codigo": "A08:2025",
       "nombre": "Fallas de integridad del software o los datos",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "data_integrity",
+        "upstream_validation"
+      ]
     },
     {
       "codigo": "A09:2025",
       "nombre": "Fallas en el registro y las alertas de seguridad",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "audit_logging"
+      ]
     },
     {
       "codigo": "A10:2025",
       "nombre": "Manejo inadecuado de condiciones excepcionales",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "fail_open"
+      ]
     },
     {
       "codigo": "API1:2023",
       "nombre": "Autorización rota a nivel de objeto",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "ownership"
+      ]
     },
     {
       "codigo": "API2:2023",
       "nombre": "Autenticación rota",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "expiration",
+        "jwt_signature"
+      ]
     },
     {
       "codigo": "API3:2023",
       "nombre": "Autorización rota a nivel de propiedades del objeto",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "property_access"
+      ]
     },
     {
       "codigo": "API4:2023",
       "nombre": "Consumo de recursos sin restricciones",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "rate_limit",
+        "request_size"
+      ]
     },
     {
       "codigo": "API5:2023",
       "nombre": "Autorización rota a nivel de función",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "function_access"
+      ]
     },
     {
       "codigo": "API6:2023",
       "nombre": "Acceso sin restricciones a flujos de negocio sensibles",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "business_flow"
+      ]
     },
     {
       "codigo": "API7:2023",
       "nombre": "Falsificación de solicitudes del lado del servidor",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "outbound_destination"
+      ]
     },
     {
       "codigo": "API8:2023",
       "nombre": "Configuración de seguridad incorrecta",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "debug"
+      ]
     },
     {
       "codigo": "API9:2023",
       "nombre": "Inventario inadecuado de API",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "api_inventory"
+      ]
     },
     {
       "codigo": "API10:2023",
       "nombre": "Consumo inseguro de API",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "upstream_validation",
+        "tls_peer"
+      ]
     }
   ],
   "inventario": [
@@ -160,6 +256,7 @@
       "microservicio": "raíz",
       "formato": "YAML",
       "tipo": "contenedor",
+      "lineas": 8,
       "unidades_evaluadas": 0
     },
     {
@@ -167,6 +264,7 @@
       "microservicio": "documents",
       "formato": "JavaScript",
       "tipo": "codigo_fuente",
+      "lineas": 7,
       "unidades_evaluadas": 3
     },
     {
@@ -174,6 +272,7 @@
       "microservicio": "documents",
       "formato": "JSON",
       "tipo": "manifiesto_dependencias",
+      "lineas": 6,
       "unidades_evaluadas": 0
     },
     {
@@ -181,6 +280,7 @@
       "microservicio": "gateway",
       "formato": "Configuración",
       "tipo": "contenedor",
+      "lineas": 3,
       "unidades_evaluadas": 0
     },
     {
@@ -188,6 +288,7 @@
       "microservicio": "gateway",
       "formato": "YAML",
       "tipo": "configuracion",
+      "lineas": 4,
       "unidades_evaluadas": 4
     },
     {
@@ -195,6 +296,7 @@
       "microservicio": "gateway",
       "formato": "YAML",
       "tipo": "definicion_api",
+      "lineas": 5,
       "unidades_evaluadas": 0
     },
     {
@@ -202,6 +304,7 @@
       "microservicio": "identity",
       "formato": "TOML",
       "tipo": "manifiesto_dependencias",
+      "lineas": 4,
       "unidades_evaluadas": 0
     },
     {
@@ -209,6 +312,7 @@
       "microservicio": "identity",
       "formato": "Python",
       "tipo": "codigo_fuente",
+      "lineas": 8,
       "unidades_evaluadas": 3
     }
   ],
@@ -225,28 +329,28 @@
         "fragmento": "export const requireDocumentOwnerCheck = false;",
         "senales_modelo": [
           {
-            "caracteristica": "c:owner/false",
-            "aporte_puntos": 9.188
+            "caracteristica": "a:verify=false",
+            "aporte_puntos": 7.284
           },
           {
-            "caracteristica": "a:owner=false",
-            "aporte_puntos": 6.141
+            "caracteristica": "c:owner/false",
+            "aporte_puntos": 6.25
           },
           {
             "caracteristica": "w:owner",
-            "aporte_puntos": 2.181
-          },
-          {
-            "caracteristica": "a:verify=false",
-            "aporte_puntos": 2.039
+            "aporte_puntos": 6.079
           },
           {
             "caracteristica": "c:owner/verify",
-            "aporte_puntos": 1.882
+            "aporte_puntos": 5.122
           },
           {
-            "caracteristica": "a:require=false",
-            "aporte_puntos": 1.318
+            "caracteristica": "a:owner=false",
+            "aporte_puntos": 5.048
+          },
+          {
+            "caracteristica": "w:false",
+            "aporte_puntos": 4.413
           }
         ]
       },
@@ -261,7 +365,9 @@
         "API1:2023"
       ],
       "cwe": "CWE-283",
-      "confianza": 0.9724,
+      "patron": "ownership",
+      "alcance": "consigna",
+      "confianza": 0.7047,
       "severidad": {
         "nivel": "alta",
         "justificacion": "Si se aplica a objetos privados, podría permitir acceso entre cuentas."
@@ -281,27 +387,27 @@
         "senales_modelo": [
           {
             "caracteristica": "a:debug=true",
-            "aporte_puntos": 8.001
-          },
-          {
-            "caracteristica": "c:debug/true",
-            "aporte_puntos": 8.001
-          },
-          {
-            "caracteristica": "c:api/true",
-            "aporte_puntos": 2.123
+            "aporte_puntos": 14.583
           },
           {
             "caracteristica": "w:debug",
-            "aporte_puntos": 1.872
-          },
-          {
-            "caracteristica": "w:api",
-            "aporte_puntos": 0.793
+            "aporte_puntos": 10.071
           },
           {
             "caracteristica": "w:true",
-            "aporte_puntos": 0.492
+            "aporte_puntos": 9.568
+          },
+          {
+            "caracteristica": "c:debug/true",
+            "aporte_puntos": 4.167
+          },
+          {
+            "caracteristica": "w:api",
+            "aporte_puntos": 3.004
+          },
+          {
+            "caracteristica": "a:api=true",
+            "aporte_puntos": 2.844
           }
         ]
       },
@@ -316,7 +422,9 @@
         "API8:2023"
       ],
       "cwe": "CWE-489",
-      "confianza": 0.9866,
+      "patron": "debug",
+      "alcance": "consigna",
+      "confianza": 0.6447,
       "severidad": {
         "nivel": "media",
         "justificacion": "En un entorno expuesto, el diagnóstico puede revelar detalles internos."
@@ -335,28 +443,28 @@
         "fragmento": "enable_api_rate_limit: false",
         "senales_modelo": [
           {
-            "caracteristica": "c:rate/false",
-            "aporte_puntos": 8.275
-          },
-          {
-            "caracteristica": "a:limit=false",
-            "aporte_puntos": 5.011
-          },
-          {
-            "caracteristica": "a:rate=false",
-            "aporte_puntos": 5.011
-          },
-          {
             "caracteristica": "w:limit",
-            "aporte_puntos": 4.373
+            "aporte_puntos": 8.344
           },
           {
             "caracteristica": "a:enable=false",
-            "aporte_puntos": 2.762
+            "aporte_puntos": 7.211
+          },
+          {
+            "caracteristica": "c:rate/enable",
+            "aporte_puntos": 5.263
+          },
+          {
+            "caracteristica": "c:limit/false",
+            "aporte_puntos": 3.45
           },
           {
             "caracteristica": "b:rate/limit",
-            "aporte_puntos": 1.87
+            "aporte_puntos": 2.056
+          },
+          {
+            "caracteristica": "c:api/false",
+            "aporte_puntos": 1.819
           }
         ]
       },
@@ -371,13 +479,65 @@
         "API4:2023"
       ],
       "cwe": "CWE-799",
-      "confianza": 0.946,
+      "patron": "rate_limit",
+      "alcance": "consigna",
+      "confianza": 0.7139,
       "severidad": {
         "nivel": "media",
         "justificacion": "Las operaciones costosas podrían afectar la disponibilidad del servicio."
       },
       "remediacion": "Definir límites por identidad y operación, aplicarlos de forma centralizada y revisar los límites efectivos del gateway.",
       "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-124b894efc04",
+      "microservicio": "gateway",
+      "archivo": "gateway-api/application.yml",
+      "linea": 3,
+      "lenguaje": "YAML",
+      "descripcion": "Patrón de seguridad pendiente de clasificación.",
+      "evidencia": {
+        "fragmento": "verify_api_session_expiry: true",
+        "senales_modelo": [
+          {
+            "caracteristica": "w:expire",
+            "aporte_puntos": 9.691
+          },
+          {
+            "caracteristica": "w:verify",
+            "aporte_puntos": 4.132
+          },
+          {
+            "caracteristica": "b:expire/true",
+            "aporte_puntos": 3.46
+          },
+          {
+            "caracteristica": "w:true",
+            "aporte_puntos": -3.436
+          },
+          {
+            "caracteristica": "a:verify=true",
+            "aporte_puntos": -2.03
+          },
+          {
+            "caracteristica": "w:session",
+            "aporte_puntos": 1.216
+          }
+        ]
+      },
+      "categorias_owasp": [],
+      "owasp_2025": [],
+      "owasp_api_2023": [],
+      "cwe": null,
+      "patron": null,
+      "alcance": null,
+      "confianza": 0.4363,
+      "severidad": {
+        "nivel": "pendiente",
+        "justificacion": "La evidencia requiere revisión antes de estimar impacto."
+      },
+      "remediacion": "Revisar el contexto y corroborar el control efectivo.",
+      "estado": "pendiente_de_revision"
     },
     {
       "id": "VM-93a4e006fc58",
@@ -390,28 +550,28 @@
         "fragmento": "require_api_token_expiration = False",
         "senales_modelo": [
           {
-            "caracteristica": "a:expire=false",
-            "aporte_puntos": 15.762
+            "caracteristica": "w:expire",
+            "aporte_puntos": 8.205
           },
           {
             "caracteristica": "b:expire/false",
-            "aporte_puntos": 15.762
+            "aporte_puntos": 8.185
           },
           {
-            "caracteristica": "c:expire/false",
-            "aporte_puntos": 15.762
-          },
-          {
-            "caracteristica": "w:expire",
-            "aporte_puntos": 15.559
+            "caracteristica": "a:expire=false",
+            "aporte_puntos": 7.153
           },
           {
             "caracteristica": "c:expire/require",
-            "aporte_puntos": 6.914
+            "aporte_puntos": 3.2
           },
           {
-            "caracteristica": "a:require=false",
-            "aporte_puntos": -2.813
+            "caracteristica": "c:token/false",
+            "aporte_puntos": 2.334
+          },
+          {
+            "caracteristica": "c:expire/false",
+            "aporte_puntos": 1.993
           }
         ]
       },
@@ -426,7 +586,9 @@
         "API2:2023"
       ],
       "cwe": "CWE-613",
-      "confianza": 0.5397,
+      "patron": "expiration",
+      "alcance": "consigna",
+      "confianza": 0.6059,
       "severidad": {
         "nivel": "alta",
         "justificacion": "Si controla sesiones activas, puede prolongar el uso de una sesión comprometida."
@@ -445,28 +607,28 @@
         "fragmento": "identity_service_tls_required = False",
         "senales_modelo": [
           {
-            "caracteristica": "a:tls=false",
-            "aporte_puntos": 7.523
+            "caracteristica": "w:tls",
+            "aporte_puntos": 9.595
           },
           {
-            "caracteristica": "c:tls/false",
-            "aporte_puntos": 7.523
+            "caracteristica": "a:tls=false",
+            "aporte_puntos": 7.857
+          },
+          {
+            "caracteristica": "w:false",
+            "aporte_puntos": 6.239
           },
           {
             "caracteristica": "a:require=false",
-            "aporte_puntos": 3.595
+            "aporte_puntos": 4.914
           },
           {
-            "caracteristica": "w:tls",
-            "aporte_puntos": 2.028
-          },
-          {
-            "caracteristica": "c:tls/require",
-            "aporte_puntos": 1.624
+            "caracteristica": "c:tls/false",
+            "aporte_puntos": 4.49
           },
           {
             "caracteristica": "w:service",
-            "aporte_puntos": 0.764
+            "aporte_puntos": 3.114
           }
         ]
       },
@@ -478,7 +640,9 @@
       ],
       "owasp_api_2023": [],
       "cwe": "CWE-319",
-      "confianza": 0.9783,
+      "patron": "transport",
+      "alcance": "consigna",
+      "confianza": 0.6448,
       "severidad": {
         "nivel": "media",
         "justificacion": "Si el canal transporta información sensible, su confidencialidad puede verse afectada."
@@ -486,5 +650,83 @@
       "remediacion": "Exigir HTTPS/TLS en la comunicación y comprobar la configuración efectiva en el proxy y en los servicios internos.",
       "estado": "requiere_verificacion"
     }
-  ]
+  ],
+  "comparacion_skill": {
+    "fuente": "microsoft_hve_owasp_web_2025",
+    "metodo": "revision_guiada",
+    "revision_skill": "HVE Core · framework_revision 1.0.0 (2026-02-13)",
+    "huella_analisis": "be27caa5ad3b71a6885a25b7f4c3029b325b464b8754e600036e405a733abc1b",
+    "archivos_revisados": [
+      "documents-api/document-policy.js",
+      "gateway-api/application.yml",
+      "identity-api/session_policy.py"
+    ],
+    "resumen": {
+      "ambos": 5,
+      "solo_modelo": 0,
+      "solo_skill": 0
+    },
+    "comparaciones": [
+      {
+        "archivo": "documents-api/document-policy.js",
+        "linea": 1,
+        "categoria": "A01:2025",
+        "estado": "ambos",
+        "ids_modelo": [
+          "VM-0963a83d2a75"
+        ],
+        "titulos_skill": [
+          "La política de documentos privados desactiva el control de propiedad."
+        ]
+      },
+      {
+        "archivo": "gateway-api/application.yml",
+        "linea": 1,
+        "categoria": "A02:2025",
+        "estado": "ambos",
+        "ids_modelo": [
+          "VM-f82e813a0bf3"
+        ],
+        "titulos_skill": [
+          "El gateway habilita el diagnóstico detallado de la API."
+        ]
+      },
+      {
+        "archivo": "gateway-api/application.yml",
+        "linea": 2,
+        "categoria": "A06:2025",
+        "estado": "ambos",
+        "ids_modelo": [
+          "VM-c770dc7cf042"
+        ],
+        "titulos_skill": [
+          "La configuración del gateway desactiva el límite de frecuencia."
+        ]
+      },
+      {
+        "archivo": "identity-api/session_policy.py",
+        "linea": 3,
+        "categoria": "A07:2025",
+        "estado": "ambos",
+        "ids_modelo": [
+          "VM-93a4e006fc58"
+        ],
+        "titulos_skill": [
+          "La política de identidad deja de exigir la expiración del token."
+        ]
+      },
+      {
+        "archivo": "identity-api/session_policy.py",
+        "linea": 4,
+        "categoria": "A04:2025",
+        "estado": "ambos",
+        "ids_modelo": [
+          "VM-eb8b1994ec6d"
+        ],
+        "titulos_skill": [
+          "La política del servicio de identidad permite prescindir de TLS."
+        ]
+      }
+    ]
+  }
 }

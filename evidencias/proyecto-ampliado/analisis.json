@@ -1,0 +1,909 @@
+{
+  "version_reporte": 2,
+  "proyecto": "proyecto-ampliado",
+  "estandares": [
+    "owasp2025",
+    "api2023"
+  ],
+  "huella_analisis": "5836897a0c7cd856679476c6bd2137f8961bc8be7307622f03fef19c2b0c30e9",
+  "modelo": {
+    "algoritmo": "random_forest",
+    "version": 3,
+    "huella_dataset": "6a7df06e5b926e487647dda510166f99cee5dcb054e033916895cefceb9e255e",
+    "patrones_entrenados": 21
+  },
+  "resumen": {
+    "microservicios": 2,
+    "archivos_analizados": 6,
+    "archivos_omitidos": 0,
+    "lenguajes_y_formatos": [
+      "Configuración",
+      "JavaScript",
+      "YAML"
+    ],
+    "hallazgos_potenciales": 11,
+    "pendientes_de_revision": 0
+  },
+  "microservicios": [
+    {
+      "nombre": "billing",
+      "directorio": "billing-api",
+      "descubrimiento": "Compose",
+      "lenguajes": [],
+      "tecnologias_detectadas": []
+    },
+    {
+      "nombre": "catalog",
+      "directorio": "catalog-api",
+      "descubrimiento": "Compose",
+      "lenguajes": [
+        "JavaScript"
+      ],
+      "tecnologias_detectadas": []
+    }
+  ],
+  "catalogo": [
+    {
+      "codigo": "A01:2025",
+      "nombre": "Control de acceso roto",
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "ownership",
+        "property_access",
+        "function_access",
+        "outbound_destination"
+      ]
+    },
+    {
+      "codigo": "A02:2025",
+      "nombre": "Configuración de seguridad incorrecta",
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "debug",
+        "api_inventory"
+      ]
+    },
+    {
+      "codigo": "A03:2025",
+      "nombre": "Fallas en la cadena de suministro de software",
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "supply_chain"
+      ]
+    },
+    {
+      "codigo": "A04:2025",
+      "nombre": "Fallas criptográficas",
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "transport",
+        "tls_peer",
+        "session_cookie"
+      ]
+    },
+    {
+      "codigo": "A05:2025",
+      "nombre": "Inyección",
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "sql_binding",
+        "html_escape"
+      ]
+    },
+    {
+      "codigo": "A06:2025",
+      "nombre": "Diseño inseguro",
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "rate_limit",
+        "business_flow",
+        "request_size"
+      ]
+    },
+    {
+      "codigo": "A07:2025",
+      "nombre": "Fallas de autenticación",
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "expiration",
+        "jwt_signature"
+      ]
+    },
+    {
+      "codigo": "A08:2025",
+      "nombre": "Fallas de integridad del software o los datos",
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "data_integrity",
+        "upstream_validation"
+      ]
+    },
+    {
+      "codigo": "A09:2025",
+      "nombre": "Fallas en el registro y las alertas de seguridad",
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "audit_logging"
+      ]
+    },
+    {
+      "codigo": "A10:2025",
+      "nombre": "Manejo inadecuado de condiciones excepcionales",
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "fail_open"
+      ]
+    },
+    {
+      "codigo": "API1:2023",
+      "nombre": "Autorización rota a nivel de objeto",
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "ownership"
+      ]
+    },
+    {
+      "codigo": "API2:2023",
+      "nombre": "Autenticación rota",
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "expiration",
+        "jwt_signature"
+      ]
+    },
+    {
+      "codigo": "API3:2023",
+      "nombre": "Autorización rota a nivel de propiedades del objeto",
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "property_access"
+      ]
+    },
+    {
+      "codigo": "API4:2023",
+      "nombre": "Consumo de recursos sin restricciones",
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "rate_limit",
+        "request_size"
+      ]
+    },
+    {
+      "codigo": "API5:2023",
+      "nombre": "Autorización rota a nivel de función",
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "function_access"
+      ]
+    },
+    {
+      "codigo": "API6:2023",
+      "nombre": "Acceso sin restricciones a flujos de negocio sensibles",
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "business_flow"
+      ]
+    },
+    {
+      "codigo": "API7:2023",
+      "nombre": "Falsificación de solicitudes del lado del servidor",
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "outbound_destination"
+      ]
+    },
+    {
+      "codigo": "API8:2023",
+      "nombre": "Configuración de seguridad incorrecta",
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "debug"
+      ]
+    },
+    {
+      "codigo": "API9:2023",
+      "nombre": "Inventario inadecuado de API",
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "api_inventory"
+      ]
+    },
+    {
+      "codigo": "API10:2023",
+      "nombre": "Consumo inseguro de API",
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "upstream_validation",
+        "tls_peer"
+      ]
+    }
+  ],
+  "inventario": [
+    {
+      "archivo": "compose.yml",
+      "microservicio": "raíz",
+      "formato": "YAML",
+      "tipo": "contenedor",
+      "lineas": 5,
+      "unidades_evaluadas": 0
+    },
+    {
+      "archivo": "billing-api/Dockerfile",
+      "microservicio": "billing",
+      "formato": "Configuración",
+      "tipo": "contenedor",
+      "lineas": 2,
+      "unidades_evaluadas": 0
+    },
+    {
+      "archivo": "billing-api/security.yml",
+      "microservicio": "billing",
+      "formato": "YAML",
+      "tipo": "configuracion",
+      "lineas": 17,
+      "unidades_evaluadas": 9
+    },
+    {
+      "archivo": "catalog-api/Dockerfile",
+      "microservicio": "catalog",
+      "formato": "Configuración",
+      "tipo": "contenedor",
+      "lineas": 2,
+      "unidades_evaluadas": 0
+    },
+    {
+      "archivo": "catalog-api/policy.js",
+      "microservicio": "catalog",
+      "formato": "JavaScript",
+      "tipo": "codigo_fuente",
+      "lineas": 4,
+      "unidades_evaluadas": 4
+    },
+    {
+      "archivo": "catalog-api/web-policy.yml",
+      "microservicio": "catalog",
+      "formato": "YAML",
+      "tipo": "configuracion",
+      "lineas": 4,
+      "unidades_evaluadas": 2
+    }
+  ],
+  "archivos_omitidos": [],
+  "hallazgos": [
+    {
+      "id": "VM-88a9715d257f",
+      "microservicio": "billing",
+      "archivo": "billing-api/security.yml",
+      "linea": 2,
+      "lenguaje": "YAML",
+      "descripcion": "Dependencias sin verificación de procedencia.",
+      "evidencia": {
+        "fragmento": "requireSupplierAttestation: false",
+        "senales_modelo": [
+          {
+            "caracteristica": "w:provenance",
+            "aporte_puntos": 12.285
+          },
+          {
+            "caracteristica": "b:provenance/false",
+            "aporte_puntos": 8.333
+          },
+          {
+            "caracteristica": "a:provenance=false",
+            "aporte_puntos": 6.25
+          },
+          {
+            "caracteristica": "a:require=false",
+            "aporte_puntos": 6.178
+          },
+          {
+            "caracteristica": "c:provenance/false",
+            "aporte_puntos": 4.167
+          },
+          {
+            "caracteristica": "c:provenance/require",
+            "aporte_puntos": 4.141
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A03:2025"
+      ],
+      "owasp_2025": [
+        "A03:2025"
+      ],
+      "owasp_api_2023": [],
+      "cwe": null,
+      "patron": "supply_chain",
+      "alcance": "ampliacion",
+      "confianza": 0.7152,
+      "severidad": {
+        "nivel": "alta",
+        "justificacion": "Un artefacto no aprobado puede llegar a la compilación o al despliegue."
+      },
+      "remediacion": "Exigir procedencia verificable, fijar dependencias y comprobar firma o digest en el pipeline.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-ba5e1d3f3003",
+      "microservicio": "billing",
+      "archivo": "billing-api/security.yml",
+      "linea": 4,
+      "lenguaje": "YAML",
+      "descripcion": "Artefactos o eventos sin verificación de integridad.",
+      "evidencia": {
+        "fragmento": "verifyIncomingPayloadSignature: false",
+        "senales_modelo": [
+          {
+            "caracteristica": "c:signature/verify",
+            "aporte_puntos": 12.51
+          },
+          {
+            "caracteristica": "c:signature/false",
+            "aporte_puntos": 8.297
+          },
+          {
+            "caracteristica": "b:payload/signature",
+            "aporte_puntos": 8.273
+          },
+          {
+            "caracteristica": "w:false",
+            "aporte_puntos": 8.146
+          },
+          {
+            "caracteristica": "b:signature/false",
+            "aporte_puntos": 6.25
+          },
+          {
+            "caracteristica": "a:verify=false",
+            "aporte_puntos": 5.199
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A08:2025"
+      ],
+      "owasp_2025": [
+        "A08:2025"
+      ],
+      "owasp_api_2023": [],
+      "cwe": "CWE-345",
+      "patron": "data_integrity",
+      "alcance": "ampliacion",
+      "confianza": 0.7951,
+      "severidad": {
+        "nivel": "alta",
+        "justificacion": "El receptor podría aceptar datos alterados o de procedencia no verificada."
+      },
+      "remediacion": "Comprobar firmas con claves de confianza antes de usar artefactos o procesar eventos.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-bf1b4d7f4642",
+      "microservicio": "billing",
+      "archivo": "billing-api/security.yml",
+      "linea": 6,
+      "lenguaje": "YAML",
+      "descripcion": "Registro de sucesos de seguridad deshabilitado.",
+      "evidencia": {
+        "fragmento": "auditSecurityEvents: false",
+        "senales_modelo": [
+          {
+            "caracteristica": "c:audit/false",
+            "aporte_puntos": 10.294
+          },
+          {
+            "caracteristica": "a:audit=false",
+            "aporte_puntos": 5.79
+          },
+          {
+            "caracteristica": "w:security",
+            "aporte_puntos": 4.996
+          },
+          {
+            "caracteristica": "w:audit",
+            "aporte_puntos": 4.033
+          },
+          {
+            "caracteristica": "a:security=false",
+            "aporte_puntos": 3.808
+          },
+          {
+            "caracteristica": "w:false",
+            "aporte_puntos": 3.795
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A09:2025"
+      ],
+      "owasp_2025": [
+        "A09:2025"
+      ],
+      "owasp_api_2023": [],
+      "cwe": "CWE-778",
+      "patron": "audit_logging",
+      "alcance": "ampliacion",
+      "confianza": 0.6841,
+      "severidad": {
+        "nivel": "media",
+        "justificacion": "Las acciones sensibles pueden quedar sin trazabilidad ni señal para alertas."
+      },
+      "remediacion": "Registrar acciones sensibles y rechazos de autorización. Proteger los registros y vincularlos a alertas.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-03c679672d60",
+      "microservicio": "billing",
+      "archivo": "billing-api/security.yml",
+      "linea": 8,
+      "lenguaje": "YAML",
+      "descripcion": "Permiso concedido al fallar una comprobación.",
+      "evidencia": {
+        "fragmento": "allowOnPermissionException: true",
+        "senales_modelo": [
+          {
+            "caracteristica": "c:authorize/true",
+            "aporte_puntos": 8.038
+          },
+          {
+            "caracteristica": "w:true",
+            "aporte_puntos": 7.872
+          },
+          {
+            "caracteristica": "w:authorize",
+            "aporte_puntos": 5.638
+          },
+          {
+            "caracteristica": "b:allow/true",
+            "aporte_puntos": 4.567
+          },
+          {
+            "caracteristica": "a:allow=true",
+            "aporte_puntos": 3.785
+          },
+          {
+            "caracteristica": "b:exception/true",
+            "aporte_puntos": 3.122
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A10:2025"
+      ],
+      "owasp_2025": [
+        "A10:2025"
+      ],
+      "owasp_api_2023": [],
+      "cwe": "CWE-636",
+      "patron": "fail_open",
+      "alcance": "ampliacion",
+      "confianza": 0.6235,
+      "severidad": {
+        "nivel": "alta",
+        "justificacion": "Una excepción en el control puede terminar concediendo acceso."
+      },
+      "remediacion": "Denegar la operación protegida cuando la política falle y registrar el incidente sin revelar detalles al cliente.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-a89223d0326f",
+      "microservicio": "billing",
+      "archivo": "billing-api/security.yml",
+      "linea": 10,
+      "lenguaje": "YAML",
+      "descripcion": "Campos sensibles sin autorización por propiedad.",
+      "evidencia": {
+        "fragmento": "enforceSensitiveFieldPermissions: false",
+        "senales_modelo": [
+          {
+            "caracteristica": "a:field=false",
+            "aporte_puntos": 5.964
+          },
+          {
+            "caracteristica": "c:permission/require",
+            "aporte_puntos": -4.167
+          },
+          {
+            "caracteristica": "c:field/false",
+            "aporte_puntos": 3.712
+          },
+          {
+            "caracteristica": "w:sensitive",
+            "aporte_puntos": 3.031
+          },
+          {
+            "caracteristica": "w:require",
+            "aporte_puntos": -2.083
+          },
+          {
+            "caracteristica": "w:false",
+            "aporte_puntos": -1.847
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A01:2025",
+        "API3:2023"
+      ],
+      "owasp_2025": [
+        "A01:2025"
+      ],
+      "owasp_api_2023": [
+        "API3:2023"
+      ],
+      "cwe": "CWE-915",
+      "patron": "property_access",
+      "alcance": "ampliacion",
+      "confianza": 0.5204,
+      "severidad": {
+        "nivel": "alta",
+        "justificacion": "La entrada o salida podría incluir propiedades fuera de los permisos del usuario."
+      },
+      "remediacion": "Usar listas de campos permitidos y autorizar propiedades sensibles del lado del servidor.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-163827d77c15",
+      "microservicio": "billing",
+      "archivo": "billing-api/security.yml",
+      "linea": 12,
+      "lenguaje": "YAML",
+      "descripcion": "Operación sensible sin requisito de privilegios.",
+      "evidencia": {
+        "fragmento": "requirePrivilegedRole: false",
+        "senales_modelo": [
+          {
+            "caracteristica": "b:role/false",
+            "aporte_puntos": 9.564
+          },
+          {
+            "caracteristica": "w:admin",
+            "aporte_puntos": 7.537
+          },
+          {
+            "caracteristica": "c:admin/false",
+            "aporte_puntos": 6.25
+          },
+          {
+            "caracteristica": "c:admin/require",
+            "aporte_puntos": 6.209
+          },
+          {
+            "caracteristica": "a:role=false",
+            "aporte_puntos": 5.826
+          },
+          {
+            "caracteristica": "c:privilege/false",
+            "aporte_puntos": 3.52
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A01:2025",
+        "API5:2023"
+      ],
+      "owasp_2025": [
+        "A01:2025"
+      ],
+      "owasp_api_2023": [
+        "API5:2023"
+      ],
+      "cwe": "CWE-862",
+      "patron": "function_access",
+      "alcance": "ampliacion",
+      "confianza": 0.8232,
+      "severidad": {
+        "nivel": "alta",
+        "justificacion": "Una cuenta con permisos ordinarios podría ejecutar funciones administrativas."
+      },
+      "remediacion": "Aplicar controles de rol y permisos específicos en el servidor para cada operación sensible.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-16929ef0fc5d",
+      "microservicio": "billing",
+      "archivo": "billing-api/security.yml",
+      "linea": 14,
+      "lenguaje": "YAML",
+      "descripcion": "Flujo sensible sin controles contra abuso automatizado.",
+      "evidencia": {
+        "fragmento": "guardAgainstAutomatedReservations: false",
+        "senales_modelo": [
+          {
+            "caracteristica": "c:reservation/false",
+            "aporte_puntos": 8.333
+          },
+          {
+            "caracteristica": "w:reservation",
+            "aporte_puntos": 8.306
+          },
+          {
+            "caracteristica": "w:automated",
+            "aporte_puntos": 6.802
+          },
+          {
+            "caracteristica": "a:automated=false",
+            "aporte_puntos": 6.388
+          },
+          {
+            "caracteristica": "w:checkout",
+            "aporte_puntos": 3.49
+          },
+          {
+            "caracteristica": "b:automated/reservation",
+            "aporte_puntos": 3.223
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A06:2025",
+        "API6:2023"
+      ],
+      "owasp_2025": [
+        "A06:2025"
+      ],
+      "owasp_api_2023": [
+        "API6:2023"
+      ],
+      "cwe": null,
+      "patron": "business_flow",
+      "alcance": "ampliacion",
+      "confianza": 0.6646,
+      "severidad": {
+        "nivel": "media",
+        "justificacion": "La automatización puede afectar reservas, cupones o disponibilidad del flujo."
+      },
+      "remediacion": "Aplicar límites y controles de abuso específicos de la operación y de la identidad.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-5c5e476c2f7a",
+      "microservicio": "billing",
+      "archivo": "billing-api/security.yml",
+      "linea": 16,
+      "lenguaje": "YAML",
+      "descripcion": "Respuesta de API externa aceptada sin validar.",
+      "evidencia": {
+        "fragmento": "verifyUpstreamSchema: false",
+        "senales_modelo": [
+          {
+            "caracteristica": "a:upstream=false",
+            "aporte_puntos": 10.417
+          },
+          {
+            "caracteristica": "c:schema/false",
+            "aporte_puntos": 8.333
+          },
+          {
+            "caracteristica": "a:schema=false",
+            "aporte_puntos": 8.314
+          },
+          {
+            "caracteristica": "b:schema/false",
+            "aporte_puntos": 6.25
+          },
+          {
+            "caracteristica": "w:upstream",
+            "aporte_puntos": 6.2
+          },
+          {
+            "caracteristica": "b:verify/upstream",
+            "aporte_puntos": 5.316
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A08:2025",
+        "API10:2023"
+      ],
+      "owasp_2025": [
+        "A08:2025"
+      ],
+      "owasp_api_2023": [
+        "API10:2023"
+      ],
+      "cwe": "CWE-20",
+      "patron": "upstream_validation",
+      "alcance": "ampliacion",
+      "confianza": 0.6457,
+      "severidad": {
+        "nivel": "alta",
+        "justificacion": "El microservicio puede usar datos externos con tipos, campos o valores inesperados."
+      },
+      "remediacion": "Validar esquema, límites y estado de la respuesta antes de incorporarla al flujo del servicio.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-47bfe9e53d40",
+      "microservicio": "catalog",
+      "archivo": "catalog-api/policy.js",
+      "linea": 1,
+      "lenguaje": "JavaScript",
+      "descripcion": "Destino de solicitud saliente sin restricciones.",
+      "evidencia": {
+        "fragmento": "export const webhookPolicy = { verifyEgressDestination: false };",
+        "senales_modelo": [
+          {
+            "caracteristica": "b:destination/false",
+            "aporte_puntos": 8.607
+          },
+          {
+            "caracteristica": "c:egress/false",
+            "aporte_puntos": 7.472
+          },
+          {
+            "caracteristica": "w:destination",
+            "aporte_puntos": 6.176
+          },
+          {
+            "caracteristica": "w:policy",
+            "aporte_puntos": -4.633
+          },
+          {
+            "caracteristica": "w:egress",
+            "aporte_puntos": 3.676
+          },
+          {
+            "caracteristica": "w:verify",
+            "aporte_puntos": 3.562
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A01:2025",
+        "API7:2023"
+      ],
+      "owasp_2025": [
+        "A01:2025"
+      ],
+      "owasp_api_2023": [
+        "API7:2023"
+      ],
+      "cwe": "CWE-918",
+      "patron": "outbound_destination",
+      "alcance": "ampliacion",
+      "confianza": 0.5974,
+      "severidad": {
+        "nivel": "alta",
+        "justificacion": "Si un cliente controla el destino, el servicio podría iniciar solicitudes fuera de su ámbito autorizado."
+      },
+      "remediacion": "Validar esquemas y destinos permitidos, volver a validar redirecciones y restringir la red saliente.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-9ca862a8eb3f",
+      "microservicio": "catalog",
+      "archivo": "catalog-api/policy.js",
+      "linea": 2,
+      "lenguaje": "JavaScript",
+      "descripcion": "Rutas o versiones fuera del inventario de API.",
+      "evidencia": {
+        "fragmento": "export const routePolicy = { denyUnregisteredApiRoutes: false };",
+        "senales_modelo": [
+          {
+            "caracteristica": "a:deny=false",
+            "aporte_puntos": 9.208
+          },
+          {
+            "caracteristica": "w:false",
+            "aporte_puntos": 9.072
+          },
+          {
+            "caracteristica": "a:api=false",
+            "aporte_puntos": 5.602
+          },
+          {
+            "caracteristica": "c:unregistered/false",
+            "aporte_puntos": 3.775
+          },
+          {
+            "caracteristica": "w:deny",
+            "aporte_puntos": 3.197
+          },
+          {
+            "caracteristica": "a:unregistered=false",
+            "aporte_puntos": 2.859
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A02:2025",
+        "API9:2023"
+      ],
+      "owasp_2025": [
+        "A02:2025"
+      ],
+      "owasp_api_2023": [
+        "API9:2023"
+      ],
+      "cwe": null,
+      "patron": "api_inventory",
+      "alcance": "ampliacion",
+      "confianza": 0.7535,
+      "severidad": {
+        "nivel": "media",
+        "justificacion": "Una versión sin inventario puede seguir expuesta y quedar fuera de la gestión de seguridad."
+      },
+      "remediacion": "Registrar rutas y versiones desplegadas, identificar su propietario y retirar las obsoletas.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-cf49e8f262f5",
+      "microservicio": "catalog",
+      "archivo": "catalog-api/policy.js",
+      "linea": 3,
+      "lenguaje": "JavaScript",
+      "descripcion": "Límite de tamaño de solicitudes deshabilitado.",
+      "evidencia": {
+        "fragmento": "export const uploadPolicy = { maximumUploadSizeRequired: true };",
+        "senales_modelo": [
+          {
+            "caracteristica": "w:upload",
+            "aporte_puntos": 6.154
+          },
+          {
+            "caracteristica": "c:upload/require",
+            "aporte_puntos": 4.659
+          },
+          {
+            "caracteristica": "w:size",
+            "aporte_puntos": 4.084
+          },
+          {
+            "caracteristica": "a:require=true",
+            "aporte_puntos": -2.083
+          },
+          {
+            "caracteristica": "a:limit=true",
+            "aporte_puntos": -2.042
+          },
+          {
+            "caracteristica": "w:require",
+            "aporte_puntos": -1.698
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A06:2025",
+        "API4:2023"
+      ],
+      "owasp_2025": [
+        "A06:2025"
+      ],
+      "owasp_api_2023": [
+        "API4:2023"
+      ],
+      "cwe": "CWE-770",
+      "patron": "request_size",
+      "alcance": "ampliacion",
+      "confianza": 0.4541,
+      "severidad": {
+        "nivel": "media",
+        "justificacion": "Los cuerpos o archivos grandes pueden consumir memoria o almacenamiento."
+      },
+      "remediacion": "Limitar tamaño y frecuencia en gateway y aplicación, y rechazar temprano entradas excesivas.",
+      "estado": "requiere_verificacion"
+    }
+  ]
+}

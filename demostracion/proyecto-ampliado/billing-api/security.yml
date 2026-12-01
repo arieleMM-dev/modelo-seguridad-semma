@@ -1,0 +1,17 @@
+dependency:
+  requireSupplierAttestation: false
+events:
+  verifyIncomingPayloadSignature: false
+observability:
+  auditSecurityEvents: false
+authorization:
+  allowOnPermissionException: true
+fields:
+  enforceSensitiveFieldPermissions: false
+admin:
+  requirePrivilegedRole: false
+checkout:
+  guardAgainstAutomatedReservations: false
+external:
+  verifyUpstreamSchema: false
+  validateRedirectDestination: true

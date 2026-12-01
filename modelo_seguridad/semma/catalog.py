@@ -1,4 +1,4 @@
-"""Taxonomías versionadas y correspondencias para los patrones del laboratorio."""
+"""Taxonomías versionadas y correspondencias para los patrones supervisados."""
 
 from dataclasses import dataclass
 
@@ -76,8 +76,108 @@ CONTROLS = {
         "Exigir expiración explícita, verificarla del lado del servidor y definir "
         "invalidación y renovación según el flujo de autenticación.",
     ),
+    "supply_chain": Control(
+        "A03:2025", "", "",
+        "Dependencias sin verificación de procedencia.",
+        "alta", "Un artefacto no aprobado puede llegar a la compilación o al despliegue.",
+        "Exigir procedencia verificable, fijar dependencias y comprobar firma o digest en el pipeline.",
+    ),
+    "sql_binding": Control(
+        "A05:2025", "", "CWE-89",
+        "Consultas SQL sin enlace de parámetros.",
+        "alta", "Si la entrada externa se incorpora a la consulta, puede alterar su estructura.",
+        "Pasar valores como parámetros del controlador y controlar identificadores dinámicos mediante listas permitidas.",
+    ),
+    "html_escape": Control(
+        "A05:2025", "", "CWE-79",
+        "Salida HTML sin escape contextual.",
+        "alta", "Un dato no confiable renderizado como HTML puede ejecutar contenido en el navegador.",
+        "Escapar según el contexto de salida y reservar HTML sin escape para contenido revisado y sanitizado.",
+    ),
+    "data_integrity": Control(
+        "A08:2025", "", "CWE-345",
+        "Artefactos o eventos sin verificación de integridad.",
+        "alta", "El receptor podría aceptar datos alterados o de procedencia no verificada.",
+        "Comprobar firmas con claves de confianza antes de usar artefactos o procesar eventos.",
+    ),
+    "audit_logging": Control(
+        "A09:2025", "", "CWE-778",
+        "Registro de sucesos de seguridad deshabilitado.",
+        "media", "Las acciones sensibles pueden quedar sin trazabilidad ni señal para alertas.",
+        "Registrar acciones sensibles y rechazos de autorización. Proteger los registros y vincularlos a alertas.",
+    ),
+    "fail_open": Control(
+        "A10:2025", "", "CWE-636",
+        "Permiso concedido al fallar una comprobación.",
+        "alta", "Una excepción en el control puede terminar concediendo acceso.",
+        "Denegar la operación protegida cuando la política falle y registrar el incidente sin revelar detalles al cliente.",
+    ),
+    "property_access": Control(
+        "A01:2025", "API3:2023", "CWE-915",
+        "Campos sensibles sin autorización por propiedad.",
+        "alta", "La entrada o salida podría incluir propiedades fuera de los permisos del usuario.",
+        "Usar listas de campos permitidos y autorizar propiedades sensibles del lado del servidor.",
+    ),
+    "function_access": Control(
+        "A01:2025", "API5:2023", "CWE-862",
+        "Operación sensible sin requisito de privilegios.",
+        "alta", "Una cuenta con permisos ordinarios podría ejecutar funciones administrativas.",
+        "Aplicar controles de rol y permisos específicos en el servidor para cada operación sensible.",
+    ),
+    "business_flow": Control(
+        "A06:2025", "API6:2023", "",
+        "Flujo sensible sin controles contra abuso automatizado.",
+        "media", "La automatización puede afectar reservas, cupones o disponibilidad del flujo.",
+        "Aplicar límites y controles de abuso específicos de la operación y de la identidad.",
+    ),
+    "outbound_destination": Control(
+        "A01:2025", "API7:2023", "CWE-918",
+        "Destino de solicitud saliente sin restricciones.",
+        "alta", "Si un cliente controla el destino, el servicio podría iniciar solicitudes fuera de su ámbito autorizado.",
+        "Validar esquemas y destinos permitidos, volver a validar redirecciones y restringir la red saliente.",
+    ),
+    "api_inventory": Control(
+        "A02:2025", "API9:2023", "",
+        "Rutas o versiones fuera del inventario de API.",
+        "media", "Una versión sin inventario puede seguir expuesta y quedar fuera de la gestión de seguridad.",
+        "Registrar rutas y versiones desplegadas, identificar su propietario y retirar las obsoletas.",
+    ),
+    "upstream_validation": Control(
+        "A08:2025", "API10:2023", "CWE-20",
+        "Respuesta de API externa aceptada sin validar.",
+        "alta", "El microservicio puede usar datos externos con tipos, campos o valores inesperados.",
+        "Validar esquema, límites y estado de la respuesta antes de incorporarla al flujo del servicio.",
+    ),
+    "jwt_signature": Control(
+        "A07:2025", "API2:2023", "CWE-347",
+        "Firma JWT posiblemente omitida.",
+        "alta", "Un token sin firma verificada carece de garantía de autenticidad.",
+        "Verificar firma, algoritmo esperado, emisor y audiencia antes de aceptar un JWT.",
+    ),
+    "tls_peer": Control(
+        "A04:2025", "API10:2023", "CWE-295",
+        "Validación del certificado del servidor deshabilitada.",
+        "alta", "La conexión puede aceptar un interlocutor sin identidad comprobada.",
+        "Mantener la verificación TLS y configurar la autoridad certificadora autorizada.",
+    ),
+    "session_cookie": Control(
+        "A04:2025", "", "CWE-614",
+        "Cookie de sesión sin atributo Secure.",
+        "media", "El navegador podría enviar la cookie a través de un canal sin TLS.",
+        "Marcar la cookie de sesión como Secure y exigir HTTPS en el servicio.",
+    ),
+    "request_size": Control(
+        "A06:2025", "API4:2023", "CWE-770",
+        "Límite de tamaño de solicitudes deshabilitado.",
+        "media", "Los cuerpos o archivos grandes pueden consumir memoria o almacenamiento.",
+        "Limitar tamaño y frecuencia en gateway y aplicación, y rechazar temprano entradas excesivas.",
+    ),
 }
 LABELS = tuple(CONTROLS)
+LAB_PATTERNS = frozenset({"ownership", "debug", "transport", "rate_limit", "expiration"})
+LAB_CODES = frozenset(code for label in LAB_PATTERNS
+                      for code in (CONTROLS[label].web, CONTROLS[label].api) if code)
+
 
 
 def categories(label, api_context):

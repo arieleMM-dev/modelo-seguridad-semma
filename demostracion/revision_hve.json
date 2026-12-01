@@ -1,0 +1,43 @@
+{
+  "fuente": "microsoft_hve_owasp_web_2025",
+  "metodo": "revision_guiada",
+  "revision_skill": "HVE Core · framework_revision 1.0.0 (2026-02-13)",
+  "huella_analisis": "be27caa5ad3b71a6885a25b7f4c3029b325b464b8754e600036e405a733abc1b",
+  "archivos_revisados": [
+    "documents-api/document-policy.js",
+    "gateway-api/application.yml",
+    "identity-api/session_policy.py"
+  ],
+  "hallazgos": [
+    {
+      "archivo": "documents-api/document-policy.js",
+      "linea": 1,
+      "categoria": "A01:2025",
+      "titulo": "La política de documentos privados desactiva el control de propiedad."
+    },
+    {
+      "archivo": "gateway-api/application.yml",
+      "linea": 1,
+      "categoria": "A02:2025",
+      "titulo": "El gateway habilita el diagnóstico detallado de la API."
+    },
+    {
+      "archivo": "gateway-api/application.yml",
+      "linea": 2,
+      "categoria": "A06:2025",
+      "titulo": "La configuración del gateway desactiva el límite de frecuencia."
+    },
+    {
+      "archivo": "identity-api/session_policy.py",
+      "linea": 3,
+      "categoria": "A07:2025",
+      "titulo": "La política de identidad deja de exigir la expiración del token."
+    },
+    {
+      "archivo": "identity-api/session_policy.py",
+      "linea": 4,
+      "categoria": "A04:2025",
+      "titulo": "La política del servicio de identidad permite prescindir de TLS."
+    }
+  ]
+}

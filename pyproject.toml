@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "modelo-seguridad"
-version = "1.1.0"
+version = "1.3.0"
 description = "Análisis estático local de código con un modelo supervisado propio"
 requires-python = ">=3.10"
 dependencies = []
@@ -16,4 +16,4 @@ modelo-seguridad = "modelo_seguridad.semma.cli:main"
 packages = ["modelo_seguridad", "modelo_seguridad.semma"]
 
 [tool.setuptools.package-data]
-"modelo_seguridad.semma" = ["modelo.json"]
+"modelo_seguridad.semma" = ["modelo.json", "hve_owasp_web_2025.json"]

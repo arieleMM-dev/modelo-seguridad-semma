@@ -6,11 +6,13 @@ from collections import Counter
 from hashlib import sha256
 from html import escape
 
+from .comparison import METHODS
+
 
 STATES = {
     "requiere_verificacion": "Requiere verificación",
     "pendiente_de_revision": "Pendiente de revisión",
-    "evaluada_en_laboratorio": "Evaluada en laboratorio",
+    "con_patrones_entrenados": "Con patrones entrenados",
     "no_evaluada": "No evaluada",
 }
 FILE_TYPES = {
@@ -97,7 +99,7 @@ section { scroll-margin-top: 14px; }
 .coverage-chart small { display: block; margin-top: 3px; font-size: .78rem; }
 .section-title { margin: 24px 0 7px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; }
 .section-title p { color: var(--muted); font-size: .86rem; }
-.filters { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 8px; margin: 12px 0; }
+.filters { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr)) auto; align-items: end; gap: 8px; margin: 12px 0; }
 .filters label, .inventory-filter label { display: block; color: var(--muted); font-size: .82rem; min-width: 0; }
 input, select, .filters button {
   display: block; width: 100%; min-width: 0; min-height: 44px; margin-top: 4px; padding: 6px 9px;
@@ -124,6 +126,16 @@ summary { cursor: pointer; }
 .finding-title strong { display: block; }
 .finding-title small { display: block; margin-top: 2px; font-size: .8rem; }
 .finding-codes { display: flex; gap: 4px 10px; flex-wrap: wrap; justify-content: end; align-items: center; color: var(--blue); font-size: .78rem; max-width: 234px; }
+.lab-badge {
+  display: inline-block; border: 1px solid #a95d62; border-radius: 5px;
+  background: #3e272e; color: #ffb8b9; padding: 2px 7px; font-size: .75rem; font-weight: 650;
+}
+.finding[data-scope="consigna"] { border-inline-start-color: #a95d62; }
+.comparison-note { max-width: 75ch; margin-bottom: 10px; }
+.comparison-totals { margin: 12px 0; }
+.comparison-source { overflow-wrap: anywhere; }
+#comparacion > * + * { margin-top: 8px; }
+#comparacion details > summary { padding: 8px 0; color: var(--blue); }
 .finding .content { border-top: 1px solid var(--line); padding: 14px; }
 .finding-detail { display: grid; grid-template-columns: 1.13fr 1fr; gap: 16px; margin-top: 13px; }
 .finding-detail > div { min-width: 0; }
@@ -187,12 +199,14 @@ if (form) {
         const state = form.elements.state.value;
         const severity = form.elements.severity.value;
         const category = form.elements.category.value;
+        const scope = form.elements.scope.value;
         let visible = 0;
         cards.forEach((card, index) => {
             const match = (!query || texts[index].includes(query))
                 && (!service || card.dataset.service === service)
                 && (!state || card.dataset.state === state)
                 && (!severity || card.dataset.severity === severity)
+                && (!scope || card.dataset.scope === scope)
                 && (!category || card.dataset.codes.split(' ').includes(category));
             card.hidden = !match;
             visible += Number(match);
@@ -284,11 +298,11 @@ def overview(report, by_code, by_severity):
         items = [item for item in report["catalogo"] if item["codigo"].endswith(suffix)]
         if not items:
             continue
-        evaluated = sum(item["estado"] == "evaluada_en_laboratorio" for item in items)
+        trained = sum(item["estado"] == "con_patrones_entrenados" for item in items)
         detected = sum(bool(by_code[item["codigo"]]) for item in items)
         coverage.append(
-            f'<li><div class="label"><span>{name}</span><span class="number">{evaluated} / {len(items)}</span></div>'
-            f'{meter(100 * evaluated / len(items), tone="covered")}<small>{detected} categorías con avisos en este análisis</small></li>'
+            f'<li><div class="label"><span>{name}</span><span class="number">{trained} / {len(items)}</span></div>'
+            f'{meter(100 * trained / len(items), tone="covered")}<small>{detected} categorías con avisos en este análisis</small></li>'
         )
     types = Counter(row["tipo"] for row in report["inventario"])
     formats = distribution([(FILE_TYPES.get(key, state_label(key)), value, "")
@@ -296,9 +310,9 @@ def overview(report, by_code, by_severity):
     return f"""<div class="overview">
 <section class="panel"><h2>Avisos por severidad</h2>{distribution(severities)}
 <p class="panel-note">Severidad estimada por impacto.</p></section>
-<section class="panel"><h2>Cobertura de categorías</h2>
+<section class="panel"><h2>Categorías con patrones entrenados</h2>
 <ul class="chart coverage-chart">{''.join(coverage)}</ul>
-<p class="panel-note">Evaluadas en laboratorio sobre el catálogo habilitado.</p></section>
+<p class="panel-note">Cada categoría incluye ejemplos de patrones específicos.</p></section>
 <section class="panel"><h2>Archivos por tipo</h2>{formats if types else '<p class="muted">Sin archivos analizados.</p>'}</section>
 </div>"""
 
@@ -319,6 +333,11 @@ def signal_description(feature):
     kind, _, other = payload.partition(separator)
     name = SIGNAL_TERMS.get(kind, kind)
     value = SIGNAL_TERMS.get(other, other)
+    if prefix == "s":
+        return {
+            "sql/interpolacion": "La consulta tiene una señal de interpolación en el texto SQL.",
+            "sql/parametro": "La consulta tiene una señal de enlace de parámetros.",
+        }.get(payload, "Señal de estructura del código.")
     if prefix == "a" and other:
         return f"Una opción que incluye «{name}» tiene el valor «{value}»."
     if prefix == "c" and other:
@@ -350,7 +369,7 @@ def signal_chart(signals):
             '<ul class="chart">' + "".join(rows) + '</ul>'
             '<details><summary>Señales y variación del puntaje · detalle técnico</summary>'
             '<p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · '
-            '<code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento</p>'
+            '<code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p>'
             '<ul>' + "".join(technical) + '</ul></details>')
 
 
@@ -360,18 +379,20 @@ def finding_card(item):
     tone = {"alta": "warm", "media": "medium", "baja": "covered"}.get(level, "")
     tags = item["categorias_owasp"]
     chips = "".join(f'<span>{esc(tag)}</span>' for tag in tags) or "<span>Sin categoría asignada</span>"
+    scope = item.get("alcance") or ""
+    badge = '<span class="lab-badge">Consigna</span>' if scope == "consigna" else ""
     score = item["confianza"]
     display_score = f"{100 * score:.2f}".replace(".", ",")
     return f"""<article class="finding" id="{esc(item['id'])}" data-service="{esc(item['microservicio'])}"
- data-state="{esc(item['estado'])}" data-severity="{esc(level)}" data-codes="{esc(' '.join(tags))}">
+ data-state="{esc(item['estado'])}" data-severity="{esc(level)}" data-codes="{esc(' '.join(tags))}" data-scope="{esc(scope)}">
 <details>
 <summary><span class="severity {tone}">{esc(level.capitalize())}</span>
 <span class="finding-title"><strong>{esc(item['descripcion'])}</strong>
 <small>{esc(item['microservicio'])} · <code>{esc(item['archivo'])}:{esc(item['linea'])}</code></small></span>
-<span class="finding-codes">{chips}<span class="arrow" aria-hidden="true">▸</span></span></summary>
+<span class="finding-codes">{badge}{chips}<span class="arrow" aria-hidden="true">▸</span></span></summary>
 <div class="content">
 <p class="finding-id muted"><code>{esc(item['id'])}</code> · {esc(item['lenguaje'])} ·
-{esc(state_label(item['estado']))} · {esc(item['cwe'] or 'CWE pendiente')}</p>
+{esc(state_label(item['estado']))} · {esc(item['cwe'] or 'Sin CWE asignado')}</p>
 <div class="finding-detail"><div>
 <h3>Evidencia</h3><pre><code>{esc(item['evidencia']['fragmento'])}</code></pre>
 <h3>Remediación</h3><p>{esc(item['remediacion'])}</p>
@@ -393,6 +414,7 @@ def finding_filters(findings, by_service, by_code, by_severity):
                         for key in sorted({item["estado"] for item in findings})])
         + filter_select("severity", "Severidad", [(key, key.capitalize()) for key in sorted(by_severity)])
         + filter_select("category", "Categoría OWASP", [(key, key) for key in sorted(by_code)])
+        + filter_select("scope", "Alcance", [("consigna", "Consigna"), ("ampliacion", "Ampliación")])
     )
     return ('<form class="filters" hidden><label>Buscar avisos'
             '<input name="q" type="search" placeholder="Archivo, evidencia o descripción"></label>'
@@ -413,10 +435,68 @@ def sidebar(by_service, omitted):
     return f"""<aside><div class="side">
 <nav aria-label="Secciones del informe">
 <a href="#resumen">Resumen</a><a href="#hallazgos">Hallazgos</a>
+<a href="#comparacion">Comparación con HVE Core</a>
 <a href="#servicios">Microservicios</a><a href="#categorias">Catálogo OWASP</a><a href="#archivos">Inventario</a>{omitted_link}
 </nav>
 {f'<div class="service-nav"><hr><h2>Filtrar por servicio</h2>{shortcuts}</div>' if shortcuts else ''}
 </div></aside>"""
+
+
+COMPARISON_LABELS = {"ambos": "Coinciden", "solo_modelo": "Solo el modelo", "solo_skill": "Solo la revisión"}
+
+
+def comparison_section(report):
+    heading = '<h2 class="section-title">Comparación con la skill OWASP de HVE Core</h2>'
+    scope = ('<p class="muted comparison-note">OWASP Web 2025 · Coincidencia por archivo, línea y categoría '
+             'dentro de los archivos revisados por ambos.</p>')
+    data = report.get("comparacion_skill")
+    run = report.get("revision_hve")
+    status = ""
+    if run:
+        reviewed = len(run["archivos_revisados"])
+        title = {"completada": "Revisión completada", "parcial": "Revisión parcial",
+                 "no_disponible": "Revisión no disponible"}[run["estado"]]
+        status = (f'<p class="empty"><strong>{title}</strong> · '
+                  f'{reviewed} de {len(report["inventario"])} archivos. '
+                  f'{esc(run.get("mensaje", ""))}</p>')
+        excluded = run["archivos_excluidos"]
+        if excluded:
+            status += (
+                '<details><summary>Archivos fuera de la comparación '
+                f'({len(excluded)})</summary>'
+                + table(("Archivo", "Motivo"), [(item["archivo"], item["motivo"]) for item in excluded])
+                + '</details>'
+            )
+    if data is None:
+        return (f'<section id="comparacion">{heading}{scope}'
+                + (status or '<p class="empty">Agrega <code>--hve</code> al escaneo para '
+                             'ejecutar la revisión automática con GitHub Copilot.</p>')
+                + '</section>')
+    totals = data["resumen"]
+    rows = [
+        (f"{item['archivo']}:{item['linea']}", item["categoria"], COMPARISON_LABELS[item["estado"]],
+         ", ".join(item["ids_modelo"]) or "—", " · ".join(item["titulos_skill"]) or "—")
+        for item in data["comparaciones"]
+    ]
+    detail_rows = [
+        (f"{item['archivo']}:{item['linea']}", item["categoria"], finding["titulo"],
+         finding.get("motivo", ""), finding.get("remediacion", ""))
+        for item in data["comparaciones"] for finding in item.get("hallazgos_skill", ())
+        if finding.get("motivo") or finding.get("remediacion")
+    ]
+    details = ('<details><summary>Evidencia y remediación de la revisión HVE</summary>'
+               + table(("Ubicación", "Categoría", "Hallazgo HVE", "Motivo", "Remediación"), detail_rows)
+               + '</details>') if detail_rows else ""
+    scores = "".join(f'<div><dt>{label}</dt><dd>{totals[key]}</dd></div>'
+                     for key, label in COMPARISON_LABELS.items())
+    reviewed = len(data["archivos_revisados"])
+    provenance = esc(METHODS[data["metodo"]] + " · " + data["revision_skill"])
+    return (f'<section id="comparacion">{heading}{scope}{status}<div class="panel comparison-source">'
+            f'<p>{provenance} · {reviewed} archivos comparados.</p>'
+            f'<dl class="metrics comparison-totals">{scores}</dl></div>'
+            + (table(("Ubicación", "Categoría", "Resultado", "Aviso del modelo", "Título en revisión"), rows)
+               if rows else '<p class="empty">Ambas revisiones terminaron sin avisos web en el alcance compartido.</p>')
+            + details + '</section>')
 
 
 def render_html(report):
@@ -436,7 +516,8 @@ def render_html(report):
                      ", ".join(item["tecnologias_detectadas"]), by_service[item["nombre"]]) for item in services]
     if by_service["raíz"]:
         service_rows.append(("raíz", ".", "archivos sin servicio asignado", "", "", by_service["raíz"]))
-    category_rows = [(item["codigo"], item["nombre"], state_label(item["estado"]), by_code[item["codigo"]])
+    category_rows = [(item["codigo"], item["nombre"], state_label(item["estado"]),
+                      "Consigna" if item.get("consigna") else "Ampliación", by_code[item["codigo"]])
                      for item in report["catalogo"]]
     inventory = report["inventario"]
     file_rows = [(item["archivo"], item["microservicio"], item["formato"],
@@ -460,18 +541,20 @@ def render_html(report):
 <div class="layout">{sidebar(by_service, skipped)}
 <main class="workspace">
 <section id="resumen" class="heading"><h1>{project}</h1>
-<p class="muted">Informe de seguridad estática · {len(skipped)} archivos omitidos</p>
+<p class="muted">Informe de seguridad estática · {report["modelo"]["patrones_entrenados"]} patrones entrenados · {len(skipped)} archivos omitidos</p>
 <dl class="metrics">{summary}</dl></section>
 {overview(report, by_code, by_severity)}
 <section id="hallazgos" tabindex="-1"><div class="section-title"><h2>Hallazgos</h2>
 <p id="finding-count" aria-live="polite">{len(findings)} avisos</p></div>
+<p class="muted comparison-note"><span class="lab-badge">Consigna</span> identifica los patrones elegidos para demostrar el alcance mínimo del laboratorio.</p>
 {finding_filters(findings, by_service, by_code, by_severity)}
 {cards or '<p class="empty">El modelo no emitió avisos dentro del alcance analizado.</p>'}</section>
+{comparison_section(report)}
 <section id="servicios"><h2 class="section-title">Microservicios</h2>
 {table(("Servicio", "Directorio", "Descubrimiento", "Lenguajes", "Tecnologías", "Avisos"), service_rows)
  if service_rows else '<p class="empty">No se identificaron microservicios.</p>'}</section>
 <section id="categorias"><h2 class="section-title">Catálogo OWASP</h2>
-{table(("Código", "Categoría", "Evaluación", "Avisos"), category_rows)}</section>
+{table(("Código", "Categoría", "Entrenamiento", "Alcance", "Avisos"), category_rows)}</section>
 <section id="archivos"><h2 class="section-title">Inventario de archivos y unidades evaluadas</h2>
 {file_filter}{table(("Archivo", "Servicio", "Formato", "Tipo", "Unidades"), file_rows)
  if file_rows else '<p class="empty">Sin archivos en el inventario.</p>'}</section>
@@ -481,12 +564,18 @@ def render_html(report):
 """
 
 
-def write_reports(report, output, formats, *, replace=False):
-    output.mkdir(parents=True, exist_ok=True)
+def report_paths(output, formats, *, replace=False):
     paths = tuple(output / f"analisis.{extension}" for extension in formats)
-    for path in paths:
-        if not replace and path.exists():
-            raise FileExistsError(f"Ya existe {path}. Selecciona otro directorio de salida.")
+    if not replace:
+        for path in paths:
+            if path.exists():
+                raise FileExistsError(f"Ya existe {path}. Selecciona otro directorio de salida.")
+    return paths
+
+
+def write_reports(report, output, formats, *, replace=False):
+    paths = report_paths(output, formats, replace=replace)
+    output.mkdir(parents=True, exist_ok=True)
     payloads = [json.dumps(report, ensure_ascii=False, indent=2) + "\n"
                 if path.suffix == ".json" else render_html(report) for path in paths]
     created = []

@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-TW5vOLms0MSLDlkZhaCHGF4hKI1e6S4vXOJvzfOy8tk='; base-uri 'none'; form-action 'none'">
+<title>proyecto-ampliado · Modelo Seguridad</title><style>
+:root {
+  color-scheme: dark;
+  --bg: #15161c; --panel: #1f212a; --deep: #181a21; --hover: #2b2e3a;
+  --line: #393d4a; --text: #f3f1f5; --muted: #b3b6c4;
+  --accent: #efaa90; --gold: #e7cc8d; --teal: #8ad1c0; --blue: #aabde2;
+  --mono: Consolas, "Cascadia Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+a { color: var(--blue); text-underline-offset: .2em; }
+a:hover { color: var(--text); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1, h2, h3, strong, code { overflow-wrap: anywhere; }
+h1 { font-size: clamp(1.85rem, 4vw, 2.7rem); letter-spacing: -.035em; line-height: 1.12; }
+h2 { font-size: 1.25rem; letter-spacing: -.015em; }
+h3 { font-size: .94rem; }
+main { min-width: 0; }
+.masthead {
+  min-height: 56px; padding: 10px 22px; background: var(--deep); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.wordmark { display: flex; gap: 10px; align-items: center; color: var(--text); font-weight: 700; text-decoration: none; }
+.wordmark::before { content: ""; width: 13px; height: 13px; background: var(--accent); border-radius: 2px; transform: rotate(45deg); }
+.masthead .muted { font-size: .85rem; }
+.layout { display: grid; grid-template-columns: 228px minmax(0, 1fr); max-width: 1540px; margin: auto; }
+aside { background: var(--deep); border-right: 1px solid var(--line); min-width: 0; }
+.side { position: sticky; top: 0; padding: 20px 14px; }
+.side nav { display: grid; gap: 3px; }
+.side nav a, .service-button { display: flex; align-items: center; min-height: 44px; padding: 8px 10px; border-radius: 5px; }
+.side nav a { text-decoration: none; color: var(--muted); }
+.side nav a:hover, .service-button:hover { color: var(--text); background: var(--hover); }
+.side h2 { color: var(--muted); font-size: .8rem; margin: 19px 10px 5px; }
+.side hr { border: 0; border-top: 1px solid var(--line); margin: 16px 10px; }
+.service-button {
+  background: transparent; color: var(--text); font: inherit; border: 0; width: 100%; text-align: left;
+  justify-content: space-between; gap: 6px; overflow-wrap: anywhere; cursor: pointer;
+}
+.service-button[aria-pressed="true"] { background: #393039; color: #ffcab7; }
+.service-button b { font-variant-numeric: tabular-nums; color: var(--accent); }
+.side .muted { font-size: .84rem; padding: 5px 10px; }
+.workspace { padding: 22px clamp(16px, 2vw, 28px) 44px; min-width: 0; }
+section { scroll-margin-top: 14px; }
+.heading { padding: 18px 20px 0; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); }
+.heading p { margin-top: 5px; }
+.muted, small { color: var(--muted); }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 15px; border-top: 1px solid var(--line); }
+.metrics div { padding: 12px 12px 14px 0; }
+.metrics div + div { padding-left: 14px; border-left: 1px solid var(--line); }
+.metrics dt { color: var(--muted); font-size: .82rem; }
+.metrics dd { font-size: 1.75rem; line-height: 1.2; font-weight: 650; font-variant-numeric: tabular-nums; }
+.metrics .emphasis dd { color: var(--accent); }
+.overview { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 12px; margin-top: 12px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 14px 16px; min-width: 0; }
+.panel h2 { font-size: 1rem; margin-bottom: 10px; }
+.panel-note { font-size: .8rem; color: var(--muted); margin-top: 7px; }
+.chart { list-style: none; margin: 0; padding: 0; }
+.chart li { margin: 7px 0; }
+.chart .label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .83rem; }
+.chart .number { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.track { position: relative; min-width: 0; height: 5px; background: #353845; border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.bar { position: absolute; top: 0; height: 100%; background: var(--blue); }
+.bar.warm { background: var(--accent); }
+.bar.medium { background: var(--gold); }
+.bar.covered { background: var(--teal); }
+.bar.neutral { background: #a5a9bb; }
+.zero { position: absolute; left: 50%; width: 1px; height: 100%; background: var(--muted); }
+.coverage-chart li + li { margin-top: 13px; }
+.coverage-chart .label { font-weight: 600; }
+.coverage-chart small { display: block; margin-top: 3px; font-size: .78rem; }
+.section-title { margin: 24px 0 7px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; }
+.section-title p { color: var(--muted); font-size: .86rem; }
+.filters { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr)) auto; align-items: end; gap: 8px; margin: 12px 0; }
+.filters label, .inventory-filter label { display: block; color: var(--muted); font-size: .82rem; min-width: 0; }
+input, select, .filters button {
+  display: block; width: 100%; min-width: 0; min-height: 44px; margin-top: 4px; padding: 6px 9px;
+  color: var(--text); background: var(--deep); border: 1px solid #595e70; border-radius: 5px; font: inherit;
+}
+input::placeholder { color: #a3a8b7; }
+.filters button { cursor: pointer; padding-inline: 12px; }
+.filters button:hover { background: var(--hover); }
+.empty { padding: 13px 16px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
+.finding { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; margin-bottom: 7px; }
+summary { cursor: pointer; }
+.finding summary {
+  display: grid; grid-template-columns: 5.8rem minmax(0, 1fr) auto; align-items: center;
+  gap: 10px; min-height: 62px; padding: 9px 13px; list-style: none;
+}
+.finding summary::-webkit-details-marker { display: none; }
+.finding summary:hover, .finding details[open] > summary { background: var(--hover); border-radius: 5px 5px 0 0; }
+.finding details[open] > summary .arrow { transform: rotate(90deg); }
+.finding summary .arrow { display: inline-block; color: var(--muted); }
+.severity { font-size: .77rem; font-weight: 650; width: fit-content; padding: 4px 8px; border-radius: 4px; background: #353947; }
+.severity.warm { color: #ffc6b3; background: #52313a; }
+.severity.medium { color: #f2dba1; background: #423927; }
+.severity.covered { color: #acf1de; background: #244139; }
+.finding-title strong { display: block; }
+.finding-title small { display: block; margin-top: 2px; font-size: .8rem; }
+.finding-codes { display: flex; gap: 4px 10px; flex-wrap: wrap; justify-content: end; align-items: center; color: var(--blue); font-size: .78rem; max-width: 234px; }
+.lab-badge {
+  display: inline-block; border: 1px solid #a95d62; border-radius: 5px;
+  background: #3e272e; color: #ffb8b9; padding: 2px 7px; font-size: .75rem; font-weight: 650;
+}
+.finding[data-scope="consigna"] { border-inline-start-color: #a95d62; }
+.comparison-note { max-width: 75ch; margin-bottom: 10px; }
+.comparison-totals { margin: 12px 0; }
+.comparison-source { overflow-wrap: anywhere; }
+.finding .content { border-top: 1px solid var(--line); padding: 14px; }
+.finding-detail { display: grid; grid-template-columns: 1.13fr 1fr; gap: 16px; margin-top: 13px; }
+.finding-detail > div { min-width: 0; }
+.finding-detail h3 { margin-bottom: 4px; }
+.finding-detail p + h3 { margin-top: 10px; }
+.finding-id, .finding-detail p, .finding-detail .chart { font-size: .88rem; }
+code, pre { font-family: var(--mono); }
+pre { background: var(--deep); border: 1px solid var(--line); border-radius: 5px; padding: 12px; margin: 5px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.compact-track { margin: 6px 0 3px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .87rem; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+th { color: var(--muted); font-weight: 600; background: var(--deep); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--hover); }
+.inventory-filter { max-width: 350px; margin-bottom: 8px; }
+.inventory-filter input { margin-bottom: 5px; }
+footer { margin-top: 22px; font-size: .8rem; color: var(--muted); }
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 185px minmax(0, 1fr); }
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .finding-codes { max-width: 160px; }
+}
+@media (max-width: 830px) {
+  .layout { display: block; } aside { border: 0; border-bottom: 1px solid var(--line); }
+  .side { position: static; padding: 5px 16px; }
+  .side nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  .service-nav { display: none; }
+}
+@media (max-width: 610px) {
+  .overview, .finding-detail { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .metrics div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .metrics div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters label:first-child { grid-column: 1/-1; }
+  .finding summary { grid-template-columns: auto minmax(0, 1fr); }
+  .finding-title { grid-column: 2; } .finding-codes { grid-column: 2; justify-content: start; max-width: none; }
+  .severity { align-self: start; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --panel: #fff; --deep: #fff; --line: #b9bdc6; --text: #161821; --muted: #424854; --accent: #852f19; --blue: #204d89; }
+  aside, .filters, .inventory-filter { display: none; }
+  .layout { display: block; } .workspace { padding: 0; } .finding { break-inside: avoid; }
+}
+</style></head>
+<body><header class="masthead"><a class="wordmark" href="#resumen">Modelo Seguridad</a>
+<span class="muted">Random Forest · OWASP Web 2025 · OWASP API 2023</span></header>
+<div class="layout"><aside><div class="side">
+<nav aria-label="Secciones del informe">
+<a href="#resumen">Resumen</a><a href="#hallazgos">Hallazgos</a>
+<a href="#comparacion">Comparación con HVE Core</a>
+<a href="#servicios">Microservicios</a><a href="#categorias">Catálogo OWASP</a><a href="#archivos">Inventario</a>
+</nav>
+<div class="service-nav"><hr><h2>Filtrar por servicio</h2><button class="service-button" type="button" hidden data-service-filter="" aria-pressed="false"><span>Todos los avisos</span><b>11</b></button><button class="service-button" type="button" hidden data-service-filter="billing" aria-pressed="false"><span>billing</span><b>8</b></button><button class="service-button" type="button" hidden data-service-filter="catalog" aria-pressed="false"><span>catalog</span><b>3</b></button></div>
+</div></aside>
+<main class="workspace">
+<section id="resumen" class="heading"><h1>proyecto-ampliado</h1>
+<p class="muted">Informe de seguridad estática · 21 patrones entrenados · 0 archivos omitidos</p>
+<dl class="metrics"><div class=""><dt>Microservicios</dt><dd>2</dd></div><div class=""><dt>Archivos analizados</dt><dd>6</dd></div><div class="emphasis"><dt>Avisos del análisis</dt><dd>11</dd></div><div class=""><dt>Pendientes de revisión</dt><dd>0</dd></div></dl></section>
+<div class="overview">
+<section class="panel"><h2>Avisos por severidad</h2><ul class="chart"><li><div class="label"><span>Alta</span><strong class="number">7</strong></div><div class="track" aria-hidden="true"><span class="bar warm" style="left:0%;width:100%"></span></div></li><li><div class="label"><span>Media</span><strong class="number">4</strong></div><div class="track" aria-hidden="true"><span class="bar medium" style="left:0%;width:57.1429%"></span></div></li><li><div class="label"><span>Baja</span><strong class="number">0</strong></div><div class="track" aria-hidden="true"><span class="bar covered" style="left:0%;width:0%"></span></div></li></ul>
+<p class="panel-note">Severidad estimada por impacto.</p></section>
+<section class="panel"><h2>Categorías con patrones entrenados</h2>
+<ul class="chart coverage-chart"><li><div class="label"><span>OWASP web</span><span class="number">10 / 10</span></div><div class="track" aria-hidden="true"><span class="bar covered" style="left:0%;width:100%"></span></div><small>7 categorías con avisos en este análisis</small></li><li><div class="label"><span>OWASP API</span><span class="number">10 / 10</span></div><div class="track" aria-hidden="true"><span class="bar covered" style="left:0%;width:100%"></span></div><small>7 categorías con avisos en este análisis</small></li></ul>
+<p class="panel-note">Cada categoría incluye ejemplos de patrones específicos.</p></section>
+<section class="panel"><h2>Archivos por tipo</h2><ul class="chart"><li><div class="label"><span>Contenedores</span><strong class="number">3</strong></div><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:100%"></span></div></li><li><div class="label"><span>Configuración</span><strong class="number">2</strong></div><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:66.6667%"></span></div></li><li><div class="label"><span>Código fuente</span><strong class="number">1</strong></div><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:33.3333%"></span></div></li></ul></section>
+</div>
+<section id="hallazgos" tabindex="-1"><div class="section-title"><h2>Hallazgos</h2>
+<p id="finding-count" aria-live="polite">11 avisos</p></div>
+<p class="muted comparison-note"><span class="lab-badge">Consigna</span> identifica los patrones elegidos para demostrar el alcance mínimo del laboratorio.</p>
+<form class="filters" hidden><label>Buscar avisos<input name="q" type="search" placeholder="Archivo, evidencia o descripción"></label><label>Microservicio<select name="service"><option value="">Todos</option><option value="billing">billing</option><option value="catalog">catalog</option></select></label><label>Estado<select name="state"><option value="">Todos</option><option value="requiere_verificacion">Requiere verificación</option></select></label><label>Severidad<select name="severity"><option value="">Todos</option><option value="alta">Alta</option><option value="media">Media</option></select></label><label>Categoría OWASP<select name="category"><option value="">Todos</option><option value="A01:2025">A01:2025</option><option value="A02:2025">A02:2025</option><option value="A03:2025">A03:2025</option><option value="A06:2025">A06:2025</option><option value="A08:2025">A08:2025</option><option value="A09:2025">A09:2025</option><option value="A10:2025">A10:2025</option><option value="API10:2023">API10:2023</option><option value="API3:2023">API3:2023</option><option value="API4:2023">API4:2023</option><option value="API5:2023">API5:2023</option><option value="API6:2023">API6:2023</option><option value="API7:2023">API7:2023</option><option value="API9:2023">API9:2023</option></select></label><label>Alcance<select name="scope"><option value="">Todos</option><option value="consigna">Consigna</option><option value="ampliacion">Ampliación</option></select></label><button type="reset">Limpiar</button></form><p class="empty" id="no-match" hidden>Ningún aviso coincide con los filtros.</p>
+<article class="finding" id="VM-88a9715d257f" data-service="billing"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A03:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Dependencias sin verificación de procedencia.</strong>
+<small>billing · <code>billing-api/security.yml:2</code></small></span>
+<span class="finding-codes"><span>A03:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-88a9715d257f</code> · YAML ·
+Requiere verificación · Sin CWE asignado</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>requireSupplierAttestation: false</code></pre>
+<h3>Remediación</h3><p>Exigir procedencia verificable, fijar dependencias y comprobar firma o digest en el pipeline.</p>
+<h3>Severidad estimada</h3><p>Un artefacto no aprobado puede llegar a la compilación o al despliegue.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">71,52 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:71.52%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Aparece el término «provenance».</span><span class="number">+12,29 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:6.1425%"></span></div></li><li><div class="label"><span>«provenance» aparece justo antes de «desactivado (false)».</span><span class="number">+8,33 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.1665%"></span></div></li><li><div class="label"><span>Una opción que incluye «provenance» tiene el valor «desactivado (false)».</span><span class="number">+6,25 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.125%"></span></div></li><li><div class="label"><span>Una opción que incluye «exigir» tiene el valor «desactivado (false)».</span><span class="number">+6,18 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.089%"></span></div></li><li><div class="label"><span>«provenance» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+4,17 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.0835%"></span></div></li><li><div class="label"><span>«provenance» y «exigir» aparecen en el mismo fragmento.</span><span class="number">+4,14 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.0705%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>w:provenance</code> · +12,29 pts</li><li><code>b:provenance/false</code> · +8,33 pts</li><li><code>a:provenance=false</code> · +6,25 pts</li><li><code>a:require=false</code> · +6,18 pts</li><li><code>c:provenance/false</code> · +4,17 pts</li><li><code>c:provenance/require</code> · +4,14 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-ba5e1d3f3003" data-service="billing"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A08:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Artefactos o eventos sin verificación de integridad.</strong>
+<small>billing · <code>billing-api/security.yml:4</code></small></span>
+<span class="finding-codes"><span>A08:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-ba5e1d3f3003</code> · YAML ·
+Requiere verificación · CWE-345</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>verifyIncomingPayloadSignature: false</code></pre>
+<h3>Remediación</h3><p>Comprobar firmas con claves de confianza antes de usar artefactos o procesar eventos.</p>
+<h3>Severidad estimada</h3><p>El receptor podría aceptar datos alterados o de procedencia no verificada.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">79,51 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:79.51%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>«signature» y «comprobar» aparecen en el mismo fragmento.</span><span class="number">+12,51 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:6.255%"></span></div></li><li><div class="label"><span>«signature» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+8,30 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.1485%"></span></div></li><li><div class="label"><span>«payload» aparece justo antes de «signature».</span><span class="number">+8,27 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.1365%"></span></div></li><li><div class="label"><span>Aparece el término «desactivado (false)».</span><span class="number">+8,15 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.073%"></span></div></li><li><div class="label"><span>«signature» aparece justo antes de «desactivado (false)».</span><span class="number">+6,25 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.125%"></span></div></li><li><div class="label"><span>Una opción que incluye «comprobar» tiene el valor «desactivado (false)».</span><span class="number">+5,20 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.5995%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>c:signature/verify</code> · +12,51 pts</li><li><code>c:signature/false</code> · +8,30 pts</li><li><code>b:payload/signature</code> · +8,27 pts</li><li><code>w:false</code> · +8,15 pts</li><li><code>b:signature/false</code> · +6,25 pts</li><li><code>a:verify=false</code> · +5,20 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-bf1b4d7f4642" data-service="billing"
+ data-state="requiere_verificacion" data-severity="media" data-codes="A09:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity medium">Media</span>
+<span class="finding-title"><strong>Registro de sucesos de seguridad deshabilitado.</strong>
+<small>billing · <code>billing-api/security.yml:6</code></small></span>
+<span class="finding-codes"><span>A09:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-bf1b4d7f4642</code> · YAML ·
+Requiere verificación · CWE-778</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>auditSecurityEvents: false</code></pre>
+<h3>Remediación</h3><p>Registrar acciones sensibles y rechazos de autorización. Proteger los registros y vincularlos a alertas.</p>
+<h3>Severidad estimada</h3><p>Las acciones sensibles pueden quedar sin trazabilidad ni señal para alertas.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">68,41 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:68.41%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>«audit» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+10,29 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:5.147%"></span></div></li><li><div class="label"><span>Una opción que incluye «audit» tiene el valor «desactivado (false)».</span><span class="number">+5,79 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.895%"></span></div></li><li><div class="label"><span>Aparece el término «security».</span><span class="number">+5,00 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.498%"></span></div></li><li><div class="label"><span>Aparece el término «audit».</span><span class="number">+4,03 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.0165%"></span></div></li><li><div class="label"><span>Una opción que incluye «security» tiene el valor «desactivado (false)».</span><span class="number">+3,81 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.904%"></span></div></li><li><div class="label"><span>Aparece el término «desactivado (false)».</span><span class="number">+3,79 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.8975%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>c:audit/false</code> · +10,29 pts</li><li><code>a:audit=false</code> · +5,79 pts</li><li><code>w:security</code> · +5,00 pts</li><li><code>w:audit</code> · +4,03 pts</li><li><code>a:security=false</code> · +3,81 pts</li><li><code>w:false</code> · +3,79 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-03c679672d60" data-service="billing"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A10:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Permiso concedido al fallar una comprobación.</strong>
+<small>billing · <code>billing-api/security.yml:8</code></small></span>
+<span class="finding-codes"><span>A10:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-03c679672d60</code> · YAML ·
+Requiere verificación · CWE-636</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>allowOnPermissionException: true</code></pre>
+<h3>Remediación</h3><p>Denegar la operación protegida cuando la política falle y registrar el incidente sin revelar detalles al cliente.</p>
+<h3>Severidad estimada</h3><p>Una excepción en el control puede terminar concediendo acceso.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">62,35 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:62.35%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>«autorizar» y «activado (true)» aparecen en el mismo fragmento.</span><span class="number">+8,04 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.019%"></span></div></li><li><div class="label"><span>Aparece el término «activado (true)».</span><span class="number">+7,87 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.936%"></span></div></li><li><div class="label"><span>Aparece el término «autorizar».</span><span class="number">+5,64 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.819%"></span></div></li><li><div class="label"><span>«allow» aparece justo antes de «activado (true)».</span><span class="number">+4,57 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.2835%"></span></div></li><li><div class="label"><span>Una opción que incluye «allow» tiene el valor «activado (true)».</span><span class="number">+3,79 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.8925%"></span></div></li><li><div class="label"><span>«exception» aparece justo antes de «activado (true)».</span><span class="number">+3,12 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.561%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>c:authorize/true</code> · +8,04 pts</li><li><code>w:true</code> · +7,87 pts</li><li><code>w:authorize</code> · +5,64 pts</li><li><code>b:allow/true</code> · +4,57 pts</li><li><code>a:allow=true</code> · +3,79 pts</li><li><code>b:exception/true</code> · +3,12 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-a89223d0326f" data-service="billing"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A01:2025 API3:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Campos sensibles sin autorización por propiedad.</strong>
+<small>billing · <code>billing-api/security.yml:10</code></small></span>
+<span class="finding-codes"><span>A01:2025</span><span>API3:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-a89223d0326f</code> · YAML ·
+Requiere verificación · CWE-915</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>enforceSensitiveFieldPermissions: false</code></pre>
+<h3>Remediación</h3><p>Usar listas de campos permitidos y autorizar propiedades sensibles del lado del servidor.</p>
+<h3>Severidad estimada</h3><p>La entrada o salida podría incluir propiedades fuera de los permisos del usuario.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">52,04 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:52.04%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Una opción que incluye «field» tiene el valor «desactivado (false)».</span><span class="number">+5,96 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.982%"></span></div></li><li><div class="label"><span>«permission» y «exigir» aparecen en el mismo fragmento.</span><span class="number">-4,17 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar covered" style="left:47.9165%;width:2.0835%"></span></div></li><li><div class="label"><span>«field» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+3,71 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.856%"></span></div></li><li><div class="label"><span>Aparece el término «sensitive».</span><span class="number">+3,03 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.5155%"></span></div></li><li><div class="label"><span>Aparece el término «exigir».</span><span class="number">-2,08 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar covered" style="left:48.9585%;width:1.0415%"></span></div></li><li><div class="label"><span>Aparece el término «desactivado (false)».</span><span class="number">-1,85 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar covered" style="left:49.0765%;width:0.9235%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>a:field=false</code> · +5,96 pts</li><li><code>c:permission/require</code> · -4,17 pts</li><li><code>c:field/false</code> · +3,71 pts</li><li><code>w:sensitive</code> · +3,03 pts</li><li><code>w:require</code> · -2,08 pts</li><li><code>w:false</code> · -1,85 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-163827d77c15" data-service="billing"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A01:2025 API5:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Operación sensible sin requisito de privilegios.</strong>
+<small>billing · <code>billing-api/security.yml:12</code></small></span>
+<span class="finding-codes"><span>A01:2025</span><span>API5:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-163827d77c15</code> · YAML ·
+Requiere verificación · CWE-862</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>requirePrivilegedRole: false</code></pre>
+<h3>Remediación</h3><p>Aplicar controles de rol y permisos específicos en el servidor para cada operación sensible.</p>
+<h3>Severidad estimada</h3><p>Una cuenta con permisos ordinarios podría ejecutar funciones administrativas.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">82,32 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:82.32%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>«role» aparece justo antes de «desactivado (false)».</span><span class="number">+9,56 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.782%"></span></div></li><li><div class="label"><span>Aparece el término «admin».</span><span class="number">+7,54 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.7685%"></span></div></li><li><div class="label"><span>«admin» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+6,25 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.125%"></span></div></li><li><div class="label"><span>«admin» y «exigir» aparecen en el mismo fragmento.</span><span class="number">+6,21 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.1045%"></span></div></li><li><div class="label"><span>Una opción que incluye «role» tiene el valor «desactivado (false)».</span><span class="number">+5,83 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.913%"></span></div></li><li><div class="label"><span>«privilege» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+3,52 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.76%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>b:role/false</code> · +9,56 pts</li><li><code>w:admin</code> · +7,54 pts</li><li><code>c:admin/false</code> · +6,25 pts</li><li><code>c:admin/require</code> · +6,21 pts</li><li><code>a:role=false</code> · +5,83 pts</li><li><code>c:privilege/false</code> · +3,52 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-16929ef0fc5d" data-service="billing"
+ data-state="requiere_verificacion" data-severity="media" data-codes="A06:2025 API6:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity medium">Media</span>
+<span class="finding-title"><strong>Flujo sensible sin controles contra abuso automatizado.</strong>
+<small>billing · <code>billing-api/security.yml:14</code></small></span>
+<span class="finding-codes"><span>A06:2025</span><span>API6:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-16929ef0fc5d</code> · YAML ·
+Requiere verificación · Sin CWE asignado</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>guardAgainstAutomatedReservations: false</code></pre>
+<h3>Remediación</h3><p>Aplicar límites y controles de abuso específicos de la operación y de la identidad.</p>
+<h3>Severidad estimada</h3><p>La automatización puede afectar reservas, cupones o disponibilidad del flujo.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">66,46 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:66.46%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>«reservation» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+8,33 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.1665%"></span></div></li><li><div class="label"><span>Aparece el término «reservation».</span><span class="number">+8,31 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.153%"></span></div></li><li><div class="label"><span>Aparece el término «automated».</span><span class="number">+6,80 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.401%"></span></div></li><li><div class="label"><span>Una opción que incluye «automated» tiene el valor «desactivado (false)».</span><span class="number">+6,39 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.194%"></span></div></li><li><div class="label"><span>Aparece el término «checkout».</span><span class="number">+3,49 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.745%"></span></div></li><li><div class="label"><span>«automated» aparece justo antes de «reservation».</span><span class="number">+3,22 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.6115%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>c:reservation/false</code> · +8,33 pts</li><li><code>w:reservation</code> · +8,31 pts</li><li><code>w:automated</code> · +6,80 pts</li><li><code>a:automated=false</code> · +6,39 pts</li><li><code>w:checkout</code> · +3,49 pts</li><li><code>b:automated/reservation</code> · +3,22 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-5c5e476c2f7a" data-service="billing"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A08:2025 API10:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Respuesta de API externa aceptada sin validar.</strong>
+<small>billing · <code>billing-api/security.yml:16</code></small></span>
+<span class="finding-codes"><span>A08:2025</span><span>API10:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-5c5e476c2f7a</code> · YAML ·
+Requiere verificación · CWE-20</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>verifyUpstreamSchema: false</code></pre>
+<h3>Remediación</h3><p>Validar esquema, límites y estado de la respuesta antes de incorporarla al flujo del servicio.</p>
+<h3>Severidad estimada</h3><p>El microservicio puede usar datos externos con tipos, campos o valores inesperados.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">64,57 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:64.57%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Una opción que incluye «upstream» tiene el valor «desactivado (false)».</span><span class="number">+10,42 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:5.2085%"></span></div></li><li><div class="label"><span>«schema» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+8,33 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.1665%"></span></div></li><li><div class="label"><span>Una opción que incluye «schema» tiene el valor «desactivado (false)».</span><span class="number">+8,31 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.157%"></span></div></li><li><div class="label"><span>«schema» aparece justo antes de «desactivado (false)».</span><span class="number">+6,25 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.125%"></span></div></li><li><div class="label"><span>Aparece el término «upstream».</span><span class="number">+6,20 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.1%"></span></div></li><li><div class="label"><span>«comprobar» aparece justo antes de «upstream».</span><span class="number">+5,32 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.658%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>a:upstream=false</code> · +10,42 pts</li><li><code>c:schema/false</code> · +8,33 pts</li><li><code>a:schema=false</code> · +8,31 pts</li><li><code>b:schema/false</code> · +6,25 pts</li><li><code>w:upstream</code> · +6,20 pts</li><li><code>b:verify/upstream</code> · +5,32 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-47bfe9e53d40" data-service="catalog"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A01:2025 API7:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Destino de solicitud saliente sin restricciones.</strong>
+<small>catalog · <code>catalog-api/policy.js:1</code></small></span>
+<span class="finding-codes"><span>A01:2025</span><span>API7:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-47bfe9e53d40</code> · JavaScript ·
+Requiere verificación · CWE-918</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>export const webhookPolicy = { verifyEgressDestination: false };</code></pre>
+<h3>Remediación</h3><p>Validar esquemas y destinos permitidos, volver a validar redirecciones y restringir la red saliente.</p>
+<h3>Severidad estimada</h3><p>Si un cliente controla el destino, el servicio podría iniciar solicitudes fuera de su ámbito autorizado.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">59,74 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:59.74%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>«destination» aparece justo antes de «desactivado (false)».</span><span class="number">+8,61 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.3035%"></span></div></li><li><div class="label"><span>«egress» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+7,47 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.736%"></span></div></li><li><div class="label"><span>Aparece el término «destination».</span><span class="number">+6,18 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.088%"></span></div></li><li><div class="label"><span>Aparece el término «policy».</span><span class="number">-4,63 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar covered" style="left:47.6835%;width:2.3165%"></span></div></li><li><div class="label"><span>Aparece el término «egress».</span><span class="number">+3,68 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.838%"></span></div></li><li><div class="label"><span>Aparece el término «comprobar».</span><span class="number">+3,56 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.781%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>b:destination/false</code> · +8,61 pts</li><li><code>c:egress/false</code> · +7,47 pts</li><li><code>w:destination</code> · +6,18 pts</li><li><code>w:policy</code> · -4,63 pts</li><li><code>w:egress</code> · +3,68 pts</li><li><code>w:verify</code> · +3,56 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-9ca862a8eb3f" data-service="catalog"
+ data-state="requiere_verificacion" data-severity="media" data-codes="A02:2025 API9:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity medium">Media</span>
+<span class="finding-title"><strong>Rutas o versiones fuera del inventario de API.</strong>
+<small>catalog · <code>catalog-api/policy.js:2</code></small></span>
+<span class="finding-codes"><span>A02:2025</span><span>API9:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-9ca862a8eb3f</code> · JavaScript ·
+Requiere verificación · Sin CWE asignado</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>export const routePolicy = { denyUnregisteredApiRoutes: false };</code></pre>
+<h3>Remediación</h3><p>Registrar rutas y versiones desplegadas, identificar su propietario y retirar las obsoletas.</p>
+<h3>Severidad estimada</h3><p>Una versión sin inventario puede seguir expuesta y quedar fuera de la gestión de seguridad.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">75,35 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:75.35%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Una opción que incluye «deny» tiene el valor «desactivado (false)».</span><span class="number">+9,21 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.604%"></span></div></li><li><div class="label"><span>Aparece el término «desactivado (false)».</span><span class="number">+9,07 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.536%"></span></div></li><li><div class="label"><span>Una opción que incluye «api» tiene el valor «desactivado (false)».</span><span class="number">+5,60 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.801%"></span></div></li><li><div class="label"><span>«unregistered» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+3,77 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.8875%"></span></div></li><li><div class="label"><span>Aparece el término «deny».</span><span class="number">+3,20 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.5985%"></span></div></li><li><div class="label"><span>Una opción que incluye «unregistered» tiene el valor «desactivado (false)».</span><span class="number">+2,86 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.4295%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>a:deny=false</code> · +9,21 pts</li><li><code>w:false</code> · +9,07 pts</li><li><code>a:api=false</code> · +5,60 pts</li><li><code>c:unregistered/false</code> · +3,77 pts</li><li><code>w:deny</code> · +3,20 pts</li><li><code>a:unregistered=false</code> · +2,86 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-cf49e8f262f5" data-service="catalog"
+ data-state="requiere_verificacion" data-severity="media" data-codes="A06:2025 API4:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity medium">Media</span>
+<span class="finding-title"><strong>Límite de tamaño de solicitudes deshabilitado.</strong>
+<small>catalog · <code>catalog-api/policy.js:3</code></small></span>
+<span class="finding-codes"><span>A06:2025</span><span>API4:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-cf49e8f262f5</code> · JavaScript ·
+Requiere verificación · CWE-770</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>export const uploadPolicy = { maximumUploadSizeRequired: true };</code></pre>
+<h3>Remediación</h3><p>Limitar tamaño y frecuencia en gateway y aplicación, y rechazar temprano entradas excesivas.</p>
+<h3>Severidad estimada</h3><p>Los cuerpos o archivos grandes pueden consumir memoria o almacenamiento.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">45,41 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:45.41%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Aparece el término «upload».</span><span class="number">+6,15 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.077%"></span></div></li><li><div class="label"><span>«upload» y «exigir» aparecen en el mismo fragmento.</span><span class="number">+4,66 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.3295%"></span></div></li><li><div class="label"><span>Aparece el término «size».</span><span class="number">+4,08 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.042%"></span></div></li><li><div class="label"><span>Una opción que incluye «exigir» tiene el valor «activado (true)».</span><span class="number">-2,08 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar covered" style="left:48.9585%;width:1.0415%"></span></div></li><li><div class="label"><span>Una opción que incluye «límite» tiene el valor «activado (true)».</span><span class="number">-2,04 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar covered" style="left:48.979%;width:1.021%"></span></div></li><li><div class="label"><span>Aparece el término «exigir».</span><span class="number">-1,70 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar covered" style="left:49.151%;width:0.849%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>w:upload</code> · +6,15 pts</li><li><code>c:upload/require</code> · +4,66 pts</li><li><code>w:size</code> · +4,08 pts</li><li><code>a:require=true</code> · -2,08 pts</li><li><code>a:limit=true</code> · -2,04 pts</li><li><code>w:require</code> · -1,70 pts</li></ul></details>
+</div></div>
+</div></details></article></section>
+<section id="comparacion"><h2 class="section-title">Comparación con la skill OWASP de HVE Core</h2><p class="muted comparison-note">La revisión abarca OWASP Web 2025. La coincidencia exige el mismo archivo, línea y categoría. Las diferencias requieren revisión.</p><p class="empty">Sin revisión externa cargada. Usa <code>--comparar-skill REVISION.json</code> para incluir una revisión del mismo proyecto.</p></section>
+<section id="servicios"><h2 class="section-title">Microservicios</h2>
+<div class="table-wrap" role="region" aria-label="Servicio" tabindex="0"><table><thead><tr><th scope="col">Servicio</th><th scope="col">Directorio</th><th scope="col">Descubrimiento</th><th scope="col">Lenguajes</th><th scope="col">Tecnologías</th><th scope="col">Avisos</th></tr></thead><tbody><tr><td>billing</td><td>billing-api</td><td>Compose</td><td></td><td></td><td>8</td></tr><tr><td>catalog</td><td>catalog-api</td><td>Compose</td><td>JavaScript</td><td></td><td>3</td></tr></tbody></table></div></section>
+<section id="categorias"><h2 class="section-title">Catálogo OWASP</h2>
+<div class="table-wrap" role="region" aria-label="Código" tabindex="0"><table><thead><tr><th scope="col">Código</th><th scope="col">Categoría</th><th scope="col">Entrenamiento</th><th scope="col">Alcance</th><th scope="col">Avisos</th></tr></thead><tbody><tr><td>A01:2025</td><td>Control de acceso roto</td><td>Con patrones entrenados</td><td>Consigna</td><td>3</td></tr><tr><td>A02:2025</td><td>Configuración de seguridad incorrecta</td><td>Con patrones entrenados</td><td>Consigna</td><td>1</td></tr><tr><td>A03:2025</td><td>Fallas en la cadena de suministro de software</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>A04:2025</td><td>Fallas criptográficas</td><td>Con patrones entrenados</td><td>Consigna</td><td>0</td></tr><tr><td>A05:2025</td><td>Inyección</td><td>Con patrones entrenados</td><td>Ampliación</td><td>0</td></tr><tr><td>A06:2025</td><td>Diseño inseguro</td><td>Con patrones entrenados</td><td>Consigna</td><td>2</td></tr><tr><td>A07:2025</td><td>Fallas de autenticación</td><td>Con patrones entrenados</td><td>Consigna</td><td>0</td></tr><tr><td>A08:2025</td><td>Fallas de integridad del software o los datos</td><td>Con patrones entrenados</td><td>Ampliación</td><td>2</td></tr><tr><td>A09:2025</td><td>Fallas en el registro y las alertas de seguridad</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>A10:2025</td><td>Manejo inadecuado de condiciones excepcionales</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>API1:2023</td><td>Autorización rota a nivel de objeto</td><td>Con patrones entrenados</td><td>Consigna</td><td>0</td></tr><tr><td>API2:2023</td><td>Autenticación rota</td><td>Con patrones entrenados</td><td>Consigna</td><td>0</td></tr><tr><td>API3:2023</td><td>Autorización rota a nivel de propiedades del objeto</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>API4:2023</td><td>Consumo de recursos sin restricciones</td><td>Con patrones entrenados</td><td>Consigna</td><td>1</td></tr><tr><td>API5:2023</td><td>Autorización rota a nivel de función</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>API6:2023</td><td>Acceso sin restricciones a flujos de negocio sensibles</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>API7:2023</td><td>Falsificación de solicitudes del lado del servidor</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>API8:2023</td><td>Configuración de seguridad incorrecta</td><td>Con patrones entrenados</td><td>Consigna</td><td>0</td></tr><tr><td>API9:2023</td><td>Inventario inadecuado de API</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>API10:2023</td><td>Consumo inseguro de API</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr></tbody></table></div></section>
+<section id="archivos"><h2 class="section-title">Inventario de archivos y unidades evaluadas</h2>
+<div class="inventory-filter" hidden><label for="inventory-query">Buscar en el inventario</label><input type="search" id="inventory-query" placeholder="Archivo, servicio o formato"><small id="file-count" aria-live="polite">6 archivos</small></div><div class="table-wrap" role="region" aria-label="Archivo" tabindex="0"><table><thead><tr><th scope="col">Archivo</th><th scope="col">Servicio</th><th scope="col">Formato</th><th scope="col">Tipo</th><th scope="col">Unidades</th></tr></thead><tbody><tr><td>compose.yml</td><td>raíz</td><td>YAML</td><td>Contenedores</td><td>0</td></tr><tr><td>billing-api/Dockerfile</td><td>billing</td><td>Configuración</td><td>Contenedores</td><td>0</td></tr><tr><td>billing-api/security.yml</td><td>billing</td><td>YAML</td><td>Configuración</td><td>9</td></tr><tr><td>catalog-api/Dockerfile</td><td>catalog</td><td>Configuración</td><td>Contenedores</td><td>0</td></tr><tr><td>catalog-api/policy.js</td><td>catalog</td><td>JavaScript</td><td>Código fuente</td><td>4</td></tr><tr><td>catalog-api/web-policy.yml</td><td>catalog</td><td>YAML</td><td>Configuración</td><td>2</td></tr></tbody></table></div></section>
+
+<footer>Un aviso de análisis estático requiere verificación en el contexto del proyecto.</footer>
+</main></div><script>
+const fold = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const form = document.querySelector('.filters');
+const shortcuts = [...document.querySelectorAll('[data-service-filter]')];
+if (form) {
+    const cards = [...document.querySelectorAll('.finding')];
+    const texts = cards.map(card => fold(card.textContent));
+    const section = document.getElementById('hallazgos');
+    const count = document.getElementById('finding-count');
+    const empty = document.getElementById('no-match');
+    function update() {
+        const query = fold(form.elements.q.value).trim();
+        const service = form.elements.service.value;
+        const state = form.elements.state.value;
+        const severity = form.elements.severity.value;
+        const category = form.elements.category.value;
+        const scope = form.elements.scope.value;
+        let visible = 0;
+        cards.forEach((card, index) => {
+            const match = (!query || texts[index].includes(query))
+                && (!service || card.dataset.service === service)
+                && (!state || card.dataset.state === state)
+                && (!severity || card.dataset.severity === severity)
+                && (!scope || card.dataset.scope === scope)
+                && (!category || card.dataset.codes.split(' ').includes(category));
+            card.hidden = !match;
+            visible += Number(match);
+        });
+        count.textContent = visible + ' de ' + cards.length + ' avisos';
+        empty.hidden = visible > 0;
+        shortcuts.forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.serviceFilter === service));
+        });
+    }
+    form.addEventListener('submit', event => event.preventDefault());
+    form.addEventListener('input', update);
+    form.addEventListener('reset', () => queueMicrotask(update));
+    shortcuts.forEach(button => button.addEventListener('click', () => {
+        form.reset();
+        form.elements.service.value = button.dataset.serviceFilter;
+        update();
+        section.focus({preventScroll: true});
+        section.scrollIntoView();
+    }));
+    shortcuts.forEach(button => { button.hidden = false; });
+    form.hidden = false;
+    update();
+}
+const inventory = document.querySelector('.inventory-filter');
+if (inventory) {
+    const field = document.getElementById('inventory-query');
+    const rows = [...document.querySelectorAll('#archivos tbody tr')];
+    const texts = rows.map(row => fold(row.textContent));
+    field.addEventListener('input', () => {
+        const query = fold(field.value).trim();
+        let visible = 0;
+        rows.forEach((row, index) => {
+            row.hidden = !texts[index].includes(query);
+            visible += Number(!row.hidden);
+        });
+        document.getElementById('file-count').textContent = visible + ' de ' + rows.length + ' archivos';
+    });
+    inventory.hidden = false;
+}
+</script></body></html>

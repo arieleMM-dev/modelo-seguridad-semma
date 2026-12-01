@@ -5,14 +5,15 @@ import hashlib
 import json
 import math
 from collections import Counter
-from pathlib import Path
 
 import numpy as np
+from scipy.sparse import csr_matrix
 import sklearn
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 
 from modelo_seguridad.semma.catalog import API, LABELS, STANDARDS, WEB, categories
+from modelo_seguridad.semma.comparison import compare
 from modelo_seguridad.semma.features import FEATURE_VERSION
 from modelo_seguridad.semma.model import MODEL_VERSION, confidence, predict, vectorize
 from modelo_seguridad.semma.reports import write_reports
@@ -45,12 +46,13 @@ def preprocessing(train):
 
 
 def matrix(rows, pipeline):
-    values = np.zeros((len(rows), len(pipeline["vocabulary"])), dtype=float)
-    for i, row in enumerate(rows):
-        vector = vectorize(row["features"], pipeline["vocabulary"], pipeline["idf"])
-        for key, weight in vector.items():
-            values[i, key] = weight
-    return values
+    values, indices, offsets = [], [], [0]
+    for row in rows:
+        for key, weight in vectorize(row["features"], pipeline["vocabulary"], pipeline["idf"]).items():
+            indices.append(key)
+            values.append(weight)
+        offsets.append(len(values))
+    return csr_matrix((values, indices, offsets), shape=(len(rows), len(pipeline["vocabulary"])))
 
 
 def export_classifier(estimator, algorithm):
@@ -80,8 +82,7 @@ def fit(algorithm, param, rows, input_matrix, pipeline):
         estimator.fit(input_matrix, y)
         portable = export_classifier(estimator, algorithm)
         probe = input_matrix[::max(1, len(rows)//20)]
-        actual = [confidence(portable, algorithm, dict(zip(np.flatnonzero(row), row[row != 0])))
-                  for row in probe]
+        actual = [confidence(portable, algorithm, dict(zip(row.indices, row.data))) for row in probe]
         np.testing.assert_allclose(actual, estimator.predict_proba(probe)[:, 1], atol=1e-8)
         models[label] = portable
     return {**pipeline, "algorithm": algorithm, "parameter": param, "classifiers": models}
@@ -111,14 +112,14 @@ def evaluate(model, rows, *, empty=False):
                       for row, labels in zip(rows, actual)]
     predicted_owasp = [{code for label in labels for code in categories(label, row["is_api"])}
                        for row, labels in zip(rows, predicted)]
-    assessed = sorted(set().union(*expected_owasp))
+    assessed = sorted(set().union(*expected_owasp, *predicted_owasp))
     binary = measures([{"vulnerable"} if row else set() for row in actual],
                       [{"vulnerable"} if row else set() for row in predicted], ["vulnerable"])
     return {
         "registros": len(rows), "binary": binary,
         "patterns": measures(actual, predicted, LABELS),
         "owasp": measures(expected_owasp, predicted_owasp, assessed),
-        "categorias_no_evaluadas": sorted((set(WEB) | set(API)) - set(assessed)),
+        "categorias_no_evaluadas": sorted((set(WEB) | set(API)) - set().union(*expected_owasp)),
         "errores": [
             {"id": row["id"], "fuente": row["tipo_fuente"], "lenguaje": row["language"],
              "falsos_positivos": sorted(got - want), "falsos_negativos": sorted(want - got)}
@@ -130,17 +131,19 @@ def evaluate(model, rows, *, empty=False):
 def write_matrix(rows, pipeline):
     with (OUTPUT / "matriz-caracteristicas.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(["id", "particion", *pipeline["feature_names"]])
+        writer.writerow(["id", "particion", "caracteristica", "tf_idf"])
         for row in rows:
             values = vectorize(row["features"], pipeline["vocabulary"], pipeline["idf"])
-            writer.writerow([row["id"], row["partition"],
-                             *(f"{values[i]:.8g}" if i in values else "0" for i in range(len(pipeline["idf"])))])
+            writer.writerows((row["id"], row["partition"], pipeline["feature_names"][i], f"{value:.8g}")
+                             for i, value in sorted(values.items()))
 
 
 def run():
     OUTPUT.mkdir(exist_ok=True)
     raw = corpus.read()
     rows = corpus.normalize(raw)
+    if set().union(*(set(row["target"]) for row in rows if row["partition"] == "train")) != set(LABELS):
+        raise ValueError("Cada patrón del catálogo necesita observaciones positivas de entrenamiento.")
     if len(rows) < 500 or sum(not row["target"] for row in rows) < 100:
         raise ValueError("El corpus limpio no alcanza los mínimos de la consigna.")
     train, validation, test = ([row for row in rows if row["partition"] == part] for part in corpus.PROJECTS)
@@ -197,6 +200,8 @@ def evaluate_projects(model):
     for name, labels in expected.items():
         output = OUTPUT / name
         report = scan(home / name, model, tuple(STANDARDS), output)
+        if name == "proyecto-reservado":
+            report["comparacion_skill"] = compare(report, home / "revision_hve.json")
         write_reports(report, output, ("json", "html"), replace=True)
         ground = {(x["archivo"], x["linea"], code) for x in labels for code in x["categorias"]}
         predictions = {(x["archivo"], x["linea"], tag)

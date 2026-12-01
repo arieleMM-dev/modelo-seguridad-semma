@@ -5,10 +5,10 @@ import math
 from importlib.resources import files
 
 from .catalog import LABELS
-from .features import FEATURE_VERSION, eligible, features
+from .features import FEATURE_VERSION, eligible, features, tokens
 
 
-MODEL_VERSION = 2
+MODEL_VERSION = 3
 
 
 def load_model():
@@ -44,30 +44,37 @@ def confidence(classifier, algorithm, vector):
     return sum(predictions) / len(predictions)
 
 
-def predict(model, text, include_pending=False, *, explain=True):
-    if not eligible(text):
+def predict(model, text, include_pending=False, *, explain=True, words=None):
+    if words is None:
+        words = tokens(text)
+    if not eligible(words):
         return []
-    vector = vectorize(features(text), model["vocabulary"], model["idf"])
+    vector = vectorize(features(text, words), model["vocabulary"], model["idf"])
     if len(vector) < 3:
         return []
     names = model["feature_names"]
     threshold = model["threshold"]
-    results = []
+    candidates = []
     algorithm = model["algorithm"]
+    linear = algorithm == "regresion_logistica"
     for label, classifier in model["classifiers"].items():
-        linear = algorithm == "regresion_logistica"
         if linear:
             terms = {key: classifier["weights"][key] * value for key, value in vector.items()}
             logit = classifier["intercept"] + sum(terms.values())
             score = sigmoid(logit)
         else:
             score = confidence(classifier, algorithm, vector)
-        if score < threshold and not (include_pending and score >= max(.38, threshold - .12)):
-            continue
+        if score >= threshold or (include_pending and score >= max(.38, threshold - .04)):
+            candidates.append((score, label, classifier, terms if linear else None, logit if linear else None))
+    candidates.sort(key=lambda item: (-item[0], item[1]))
+    selected = [item for item in candidates if item[0] >= threshold] or candidates[:1]
+
+    results = []
+    for score, label, classifier, terms, logit in selected:
         signals = []
         if explain:
             for key in vector:
-                if linear:
+                if terms is not None:
                     without = sigmoid(logit - terms[key])
                 else:
                     without = confidence(classifier, algorithm, {i: v for i, v in vector.items() if i != key})
@@ -76,4 +83,4 @@ def predict(model, text, include_pending=False, *, explain=True):
                     signals.append((abs(change), {"caracteristica": names[key], "aporte_puntos": round(100 * change, 3)}))
         results.append((label, score, score >= threshold,
                         [detail for _, detail in sorted(signals, key=lambda item: -item[0])[:6]]))
-    return sorted(results, key=lambda item: (-item[1], item[0]))
+    return results

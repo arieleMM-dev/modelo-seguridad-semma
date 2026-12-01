@@ -1,14 +1,16 @@
 {
-  "version_reporte": 1,
+  "version_reporte": 2,
   "proyecto": "proyecto-contraste",
   "estandares": [
     "owasp2025",
     "api2023"
   ],
+  "huella_analisis": "2835a44d1e1aa5b49c5d0c94d57775ff31d80fe8d8dcad96079d373f4dafd929",
   "modelo": {
-    "algoritmo": "regresion_logistica",
-    "version": 2,
-    "huella_dataset": "cf82926ad9a50ccf8bf9ed48898f0b8774d8913f941f35a1da7c51d07bf74e08"
+    "algoritmo": "random_forest",
+    "version": 3,
+    "huella_dataset": "6a7df06e5b926e487647dda510166f99cee5dcb054e033916895cefceb9e255e",
+    "patrones_entrenados": 21
   },
   "resumen": {
     "microservicios": 2,
@@ -20,7 +22,7 @@
       "JavaScript",
       "YAML"
     ],
-    "hallazgos_potenciales": 2,
+    "hallazgos_potenciales": 4,
     "pendientes_de_revision": 0
   },
   "microservicios": [
@@ -45,102 +47,196 @@
     {
       "codigo": "A01:2025",
       "nombre": "Control de acceso roto",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "ownership",
+        "property_access",
+        "function_access",
+        "outbound_destination"
+      ]
     },
     {
       "codigo": "A02:2025",
       "nombre": "Configuración de seguridad incorrecta",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "debug",
+        "api_inventory"
+      ]
     },
     {
       "codigo": "A03:2025",
       "nombre": "Fallas en la cadena de suministro de software",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "supply_chain"
+      ]
     },
     {
       "codigo": "A04:2025",
       "nombre": "Fallas criptográficas",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "transport",
+        "tls_peer",
+        "session_cookie"
+      ]
     },
     {
       "codigo": "A05:2025",
       "nombre": "Inyección",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "sql_binding",
+        "html_escape"
+      ]
     },
     {
       "codigo": "A06:2025",
       "nombre": "Diseño inseguro",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "rate_limit",
+        "business_flow",
+        "request_size"
+      ]
     },
     {
       "codigo": "A07:2025",
       "nombre": "Fallas de autenticación",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "expiration",
+        "jwt_signature"
+      ]
     },
     {
       "codigo": "A08:2025",
       "nombre": "Fallas de integridad del software o los datos",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "data_integrity",
+        "upstream_validation"
+      ]
     },
     {
       "codigo": "A09:2025",
       "nombre": "Fallas en el registro y las alertas de seguridad",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "audit_logging"
+      ]
     },
     {
       "codigo": "A10:2025",
       "nombre": "Manejo inadecuado de condiciones excepcionales",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "fail_open"
+      ]
     },
     {
       "codigo": "API1:2023",
       "nombre": "Autorización rota a nivel de objeto",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "ownership"
+      ]
     },
     {
       "codigo": "API2:2023",
       "nombre": "Autenticación rota",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "expiration",
+        "jwt_signature"
+      ]
     },
     {
       "codigo": "API3:2023",
       "nombre": "Autorización rota a nivel de propiedades del objeto",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "property_access"
+      ]
     },
     {
       "codigo": "API4:2023",
       "nombre": "Consumo de recursos sin restricciones",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "rate_limit",
+        "request_size"
+      ]
     },
     {
       "codigo": "API5:2023",
       "nombre": "Autorización rota a nivel de función",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "function_access"
+      ]
     },
     {
       "codigo": "API6:2023",
       "nombre": "Acceso sin restricciones a flujos de negocio sensibles",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "business_flow"
+      ]
     },
     {
       "codigo": "API7:2023",
       "nombre": "Falsificación de solicitudes del lado del servidor",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "outbound_destination"
+      ]
     },
     {
       "codigo": "API8:2023",
       "nombre": "Configuración de seguridad incorrecta",
-      "estado": "evaluada_en_laboratorio"
+      "estado": "con_patrones_entrenados",
+      "consigna": true,
+      "patrones": [
+        "debug"
+      ]
     },
     {
       "codigo": "API9:2023",
       "nombre": "Inventario inadecuado de API",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "api_inventory"
+      ]
     },
     {
       "codigo": "API10:2023",
       "nombre": "Consumo inseguro de API",
-      "estado": "no_evaluada"
+      "estado": "con_patrones_entrenados",
+      "consigna": false,
+      "patrones": [
+        "upstream_validation",
+        "tls_peer"
+      ]
     }
   ],
   "inventario": [
@@ -149,6 +245,7 @@
       "microservicio": "events-api",
       "formato": "JSON",
       "tipo": "manifiesto_dependencias",
+      "lineas": 6,
       "unidades_evaluadas": 0
     },
     {
@@ -156,6 +253,7 @@
       "microservicio": "events-api",
       "formato": "JavaScript",
       "tipo": "codigo_fuente",
+      "lineas": 5,
       "unidades_evaluadas": 5
     },
     {
@@ -163,6 +261,7 @@
       "microservicio": "ops-api",
       "formato": "YAML",
       "tipo": "configuracion",
+      "lineas": 9,
       "unidades_evaluadas": 4
     },
     {
@@ -170,11 +269,126 @@
       "microservicio": "ops-api",
       "formato": "Configuración",
       "tipo": "manifiesto_dependencias",
+      "lineas": 1,
       "unidades_evaluadas": 0
     }
   ],
   "archivos_omitidos": [],
   "hallazgos": [
+    {
+      "id": "VM-d1cdcc39937e",
+      "microservicio": "events-api",
+      "archivo": "services/events-api/settings.js",
+      "linea": 2,
+      "lenguaje": "JavaScript",
+      "descripcion": "Posible desactivación o ausencia de un límite declarado de frecuencia.",
+      "evidencia": {
+        "fragmento": "export const enforceApiRequestThrottle = false;",
+        "senales_modelo": [
+          {
+            "caracteristica": "w:limit",
+            "aporte_puntos": 4.895
+          },
+          {
+            "caracteristica": "w:const",
+            "aporte_puntos": -4.653
+          },
+          {
+            "caracteristica": "a:limit=false",
+            "aporte_puntos": 3.393
+          },
+          {
+            "caracteristica": "c:limit/false",
+            "aporte_puntos": 2.754
+          },
+          {
+            "caracteristica": "c:api/false",
+            "aporte_puntos": 1.819
+          },
+          {
+            "caracteristica": "a:require=false",
+            "aporte_puntos": 1.775
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A06:2025",
+        "API4:2023"
+      ],
+      "owasp_2025": [
+        "A06:2025"
+      ],
+      "owasp_api_2023": [
+        "API4:2023"
+      ],
+      "cwe": "CWE-799",
+      "patron": "rate_limit",
+      "alcance": "consigna",
+      "confianza": 0.5133,
+      "severidad": {
+        "nivel": "media",
+        "justificacion": "Las operaciones costosas podrían afectar la disponibilidad del servicio."
+      },
+      "remediacion": "Definir límites por identidad y operación, aplicarlos de forma centralizada y revisar los límites efectivos del gateway.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-43df2f434d54",
+      "microservicio": "events-api",
+      "archivo": "services/events-api/settings.js",
+      "linea": 5,
+      "lenguaje": "JavaScript",
+      "descripcion": "Posible desactivación o ausencia de un límite declarado de frecuencia.",
+      "evidencia": {
+        "fragmento": "export const internalRateLimitEnabled = true;",
+        "senales_modelo": [
+          {
+            "caracteristica": "c:rate/enable",
+            "aporte_puntos": 5.445
+          },
+          {
+            "caracteristica": "w:limit",
+            "aporte_puntos": 4.275
+          },
+          {
+            "caracteristica": "b:enable/true",
+            "aporte_puntos": -3.409
+          },
+          {
+            "caracteristica": "c:limit/true",
+            "aporte_puntos": 3.076
+          },
+          {
+            "caracteristica": "c:rate/true",
+            "aporte_puntos": -2.066
+          },
+          {
+            "caracteristica": "b:rate/limit",
+            "aporte_puntos": 2.056
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A06:2025",
+        "API4:2023"
+      ],
+      "owasp_2025": [
+        "A06:2025"
+      ],
+      "owasp_api_2023": [
+        "API4:2023"
+      ],
+      "cwe": "CWE-799",
+      "patron": "rate_limit",
+      "alcance": "consigna",
+      "confianza": 0.4685,
+      "severidad": {
+        "nivel": "media",
+        "justificacion": "Las operaciones costosas podrían afectar la disponibilidad del servicio."
+      },
+      "remediacion": "Definir límites por identidad y operación, aplicarlos de forma centralizada y revisar los límites efectivos del gateway.",
+      "estado": "requiere_verificacion"
+    },
     {
       "id": "VM-7c70ee0263ca",
       "microservicio": "ops-api",
@@ -186,28 +400,28 @@
         "fragmento": "expiration: false",
         "senales_modelo": [
           {
-            "caracteristica": "a:expire=false",
-            "aporte_puntos": 18.786
-          },
-          {
             "caracteristica": "b:expire/false",
-            "aporte_puntos": 18.786
+            "aporte_puntos": 8.204
           },
           {
-            "caracteristica": "c:expire/false",
-            "aporte_puntos": 18.786
+            "caracteristica": "a:expire=false",
+            "aporte_puntos": 7.014
           },
           {
             "caracteristica": "w:expire",
-            "aporte_puntos": 18.539
+            "aporte_puntos": 5.951
           },
           {
-            "caracteristica": "w:api",
-            "aporte_puntos": -2.524
+            "caracteristica": "c:session/false",
+            "aporte_puntos": 2.759
           },
           {
-            "caracteristica": "c:api/false",
-            "aporte_puntos": -1.725
+            "caracteristica": "w:false",
+            "aporte_puntos": 2.418
+          },
+          {
+            "caracteristica": "c:expire/false",
+            "aporte_puntos": 1.471
           }
         ]
       },
@@ -222,7 +436,9 @@
         "API2:2023"
       ],
       "cwe": "CWE-613",
-      "confianza": 0.5967,
+      "patron": "expiration",
+      "alcance": "consigna",
+      "confianza": 0.5475,
       "severidad": {
         "nivel": "alta",
         "justificacion": "Si controla sesiones activas, puede prolongar el uso de una sesión comprometida."
@@ -242,27 +458,27 @@
         "senales_modelo": [
           {
             "caracteristica": "a:debug=true",
-            "aporte_puntos": 1.79
+            "aporte_puntos": 14.583
           },
           {
             "caracteristica": "b:debug/true",
-            "aporte_puntos": 1.79
-          },
-          {
-            "caracteristica": "c:debug/true",
-            "aporte_puntos": 1.79
-          },
-          {
-            "caracteristica": "c:api/true",
-            "aporte_puntos": 0.476
+            "aporte_puntos": 10.301
           },
           {
             "caracteristica": "w:debug",
-            "aporte_puntos": 0.421
+            "aporte_puntos": 10.071
+          },
+          {
+            "caracteristica": "w:true",
+            "aporte_puntos": 9.568
+          },
+          {
+            "caracteristica": "c:debug/true",
+            "aporte_puntos": 4.167
           },
           {
             "caracteristica": "w:api",
-            "aporte_puntos": 0.18
+            "aporte_puntos": 3.004
           }
         ]
       },
@@ -277,7 +493,9 @@
         "API8:2023"
       ],
       "cwe": "CWE-489",
-      "confianza": 0.9967,
+      "patron": "debug",
+      "alcance": "consigna",
+      "confianza": 0.7193,
       "severidad": {
         "nivel": "media",
         "justificacion": "En un entorno expuesto, el diagnóstico puede revelar detalles internos."

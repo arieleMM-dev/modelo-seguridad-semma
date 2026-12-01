@@ -1,23 +1,23 @@
 # Minería de datos para clasificar posibles vulnerabilidades en microservicios
 
 **Laboratorio 1 · Desarrollo de Software Seguro · ESPE**  
-**Herramienta** Modelo Seguridad 1.1.0
+**Herramienta** Modelo Seguridad 1.3.0
 
 ## Resumen
 
-La herramienta implementa un clasificador supervisado para observar patrones en código fuente, definiciones de API y configuraciones de microservicios. El corpus final contiene **745 registros etiquetados**: **370 vulnerables y 375 no vulnerables** en el escenario de cada registro. Se compararon regresión logística y Random Forest con el mismo pipeline. La regresión logística obtuvo un **F1 macro OWASP de 0,7737 en validación y 0,8307 en prueba**. En una maqueta reservada se identificaron cinco categorías web y cuatro de API. En la segunda maqueta, la exhaustividad por ubicación y etiqueta fue 0,4444.
+La herramienta implementa un clasificador supervisado para observar patrones en código fuente, definiciones de API y configuraciones de microservicios. El corpus ampliado contiene **2.329 registros etiquetados**, 1.162 vulnerables y 1.167 no vulnerables dentro de cada escenario. El modelo entrena **21 patrones asociados a las 20 categorías** de OWASP Web 2025 y API Security 2023. Random Forest obtuvo un F1 macro OWASP de **0,7938 en validación** y **0,8552 en prueba**. La maqueta de la consigna conservó las cinco categorías web y cuatro de API demostradas.
 
-**Pregunta orientadora.** ¿En qué medida un modelo SEMMA permite identificar y clasificar posibles vulnerabilidades de microservicios según ambos catálogos OWASP? Los resultados indican cobertura reproducible para los controles entrenados y una sensibilidad marcada a formulaciones distintas. El detalle está en las matrices, anotaciones y reportes entregados.
+**Pregunta orientadora.** ¿En qué medida un modelo SEMMA permite identificar y clasificar posibles vulnerabilidades de microservicios según ambos catálogos OWASP? La evaluación mostró detecciones en las veinte categorías en fragmentos de prueba y diferencias al trasladar los patrones a repositorios reservados. El detalle está en las matrices, anotaciones y reportes entregados.
 
 ## Metodología
 
 | Fase | Procedimiento y evidencia |
 | --- | --- |
-| Sample | Se construyeron pares de estados de controles usando documentación de FastAPI, Flask, Django, Spring Boot, NestJS y bibliotecas JWT, junto con contratos de autorización y límites de aplicación. Hay **680 adaptaciones y contratos controlados**, **60 registros seleccionados de VulnMiner** y **5 observaciones defensivas reales de AUTH + STEGO** con ruta, línea y SHA-256. Las fuentes públicas sugeridas se consideraron como referencias de evaluación. El corpus entregado conserva la procedencia textual y el criterio de cada unidad. [Dataset y fuentes](../data/semma/README.md) |
-| Explore | Las visualizaciones examinan categoría, clases, lenguaje y formato, frecuencia de señales, balance por partición y longitud. Se comprobaron valores faltantes, etiquetas y duplicados. Los registros se distribuyen en 387 Python, 160 TypeScript, 72 JavaScript, 92 YAML y 34 Properties. [Notebook](../notebooks/02_Explore.ipynb) |
-| Modify | Se limpiaron comentarios, se normalizaron tokens y alias, se extrajeron unigramas, bigramas y relaciones clave–estado. Los valores por defecto de plantillas de configuración se extraen como información condicional. Se usó frecuencia binaria, IDF suavizado y normalización L2. Vocabulario e IDF se ajustaron solo con entrenamiento. Las particiones contienen **545 / 100 / 100** registros y los dominios y familias declarados se mantienen separados. Las variaciones de plantillas comparten semántica y pueden favorecer la generalización aparente. [Notebook](../notebooks/03_Modify.ipynb) · [Matriz](../evidencias/matriz-caracteristicas.csv) |
+| Sample | Se añadieron **1.584 registros** mediante pares de controles personalizados y adaptaciones a bibliotecas actuales. El corpus completo incluye 1.586 contratos, 678 adaptaciones de documentación, 60 observaciones de VulnMiner y 5 de código real del equipo. Se conservan fuente, familia y criterio. [Dataset y fuentes](../data/semma/README.md) |
+| Explore | Las visualizaciones examinan categoría, clase, lenguaje, señal, balance y longitud. El corpus incluye Python, TypeScript, JavaScript, YAML y Properties. Tiene 180 familias declaradas y no se identificaron duplicados textuales ni faltantes requeridos. [Notebook](../notebooks/02_Explore.ipynb) |
+| Modify | Se limpiaron comentarios, normalizaron alias y extrajeron unigramas, bigramas, relaciones clave–estado y señales de construcción SQL. La matriz dispersa aplica TF binaria, IDF suavizado y normalización L2 con vocabulario aprendido en entrenamiento. Se conservaron grupos y familias separados entre los 1.625 registros de entrenamiento, 352 de validación y 352 de prueba. Cada variante de un contrato puede compartir semántica con otras familias. [Notebook](../notebooks/03_Modify.ipynb) · [Matriz](../evidencias/matriz-caracteristicas.csv) |
 | Model | Cada algoritmo entrena un clasificador binario por patrón. Regresión logística exploró C de 0,5, 2 y 8. Random Forest exploró profundidad 4, 8 y 12 con 48 árboles y dos registros mínimos por hoja. Ambos usan pesos balanceados y semilla 42. Se probaron umbrales 0,45, 0,55, 0,65 y 0,75. Se eligió por F1 macro OWASP en validación, luego por falsos positivos y cercanía a 0,55. La salida se serializó junto al vocabulario e IDF en JSON, con equivalencia comprobada frente a scikit-learn en muestras del entrenamiento. [Notebook](../notebooks/04_Model.ipynb) · [Artefacto](../modelo_seguridad/semma/modelo.json) |
-| Assess | Se calcularon precisión, recall, F1 binario y por etiqueta, F1 macro y matrices uno contra el resto. La prueba independiente se utilizó para informar resultados. Las dos maquetas se evaluaron con anotaciones por ruta, línea y categoría. [Notebook](../notebooks/05_Assess.ipynb) · [Resultados](../evidencias/evaluacion.json) |
+| Assess | Se calcularon precisión, recall, F1 binario y por etiqueta, F1 macro y matrices uno contra el resto. La prueba independiente se utilizó para informar resultados. Las tres maquetas se evaluaron con anotaciones por ruta, línea y categoría. [Notebook](../notebooks/05_Assess.ipynb) · [Resultados](../evidencias/evaluacion.json) |
 
 ## Arquitectura
 
@@ -30,23 +30,30 @@ Raíz del repositorio → inventario y descubrimiento de servicios
 
 El descubrimiento usa contextos locales de Compose, manifiestos y estructura de carpetas. Registra la raíz y el servicio más específico para cada archivo. Python y JavaScript se ejercitan en la demostración y TypeScript se incluye en el corpus. Los manifiestos y formatos de configuración se leen como texto con un subconjunto de contexto YAML. Las dependencias se inspeccionan como declaraciones de texto. No hay consulta de vulnerabilidades de paquetes ni validación completa de OpenAPI. Cada archivo informa cuántas unidades entraron al análisis. Los artefactos suministrados por el repositorio analizado se leen localmente como datos.
 
-La asignación multietiqueta parte de los patrones predichos y aplica el mapeo documentado. Una etiqueta de API requiere contexto estimado de API. El catálogo contiene las 20 categorías y declara las categorías sin evaluación. La confianza es el puntaje sin calibrar de la predicción. La severidad describe impacto condicionado al contexto de despliegue y tiene justificación propia. El HTML y el JSON incluyen identificador, microservicio, archivo, línea, problema, evidencia, categorías, CWE cuando se establece, confianza, severidad, remediación y estado.
+La asignación multietiqueta parte de los patrones predichos y aplica el mapeo documentado. Una etiqueta de API requiere contexto estimado de API. El catálogo indica qué patrones han sido entrenados en cada categoría. El HTML distingue con una insignia los cinco patrones escogidos para la consigna y facilita filtrar la ampliación. La confianza es el puntaje sin calibrar de la predicción. La severidad describe impacto condicionado al contexto de despliegue y tiene justificación propia. El HTML y el JSON incluyen identificador, microservicio, archivo, línea, problema, evidencia, categorías, CWE cuando se establece, confianza, severidad, remediación y estado.
 
 ## Resultados
 
 | Algoritmo | F1 macro OWASP entrenamiento | Validación | Prueba | Precisión binaria prueba | Recall binario prueba | F1 binario prueba |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Regresión logística, seleccionada | 0,9088 | 0,7737 | 0,8307 | 0,7541 | 0,9200 | 0,8288 |
-| Random Forest | 0,9702 | 0,7071 | 0,9048 | 0,9020 | 0,9200 | 0,9109 |
+| Regresión logística | 0,9120 | 0,7649 | 0,8904 | 0,8374 | 0,9659 | 0,8971 |
+| Random Forest, seleccionado | 0,8949 | 0,7938 | 0,8552 | 0,8058 | 0,9432 | 0,8691 |
 
-La regresión obtuvo mayor F1 macro en validación. El bosque rindió mejor en la prueba y su diferencia entre entrenamiento y validación fue mayor. Estos datos reflejan variación entre familias y no justifican cambiar la selección usando el conjunto de prueba. Para la regresión se obtuvieron **46 TP, 35 TN, 15 FP y 4 FN binarios**. Los estados benignos mal clasificados y las etiquetas omitidas están enumerados en `evaluacion.json`. Entre los factores de error están las distintas convenciones para representar límites, expiración o transporte y el uso de vocabulario genérico común entre controles.
+Random Forest lideró la validación y se seleccionó con profundidad máxima 4 y umbral de 0,45. La regresión logística rindió mejor en la prueba. El resultado binario del bosque fue **166 TP, 136 TN, 40 FP y 10 FN**. El F1 de versiones con diferentes conjuntos de prueba tiene un alcance distinto. Los errores y el soporte de cada categoría están en `evaluacion.json`.
 
 | Repositorio reservado | Servicios | Archivos | TP etiqueta–ubicación | FP | FN | F1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Proyecto reservado | 3 | 8 | 9 | 0 | 0 | 1,0000 |
-| Proyecto contraste | 2 | 4 | 4 | 0 | 5 | 0,6154 |
+| Reservado | 3 | 8 | 9 | 0 | 0 | 1,0000 |
+| Contraste | 2 | 4 | 6 | 2 | 3 | 0,7059 |
+| Ampliado | 2 | 6 | 16 | 2 | 2 | 0,8889 |
 
-El primer proyecto aporta evidencia de **A01, A02, A04, A06 y A07** de OWASP 2025 y **API1, API2, API4 y API8** de OWASP API 2023. En el segundo se omitieron patrones de expiración, límites y transporte en `settings.js`. Son maquetas revisadas como código estático y reservadas fuera del CSV; sus métricas no certifican el comportamiento de proyectos empresariales. Los resultados sobre el repositorio que proporcione el docente deben obtenerse en la sustentación.
+El proyecto reservado demuestra **A01, A02, A04, A06 y A07** y **API1, API2, API4 y API8**. En la maqueta ampliada se detectaron seis categorías de API adicionales. Sus declaraciones genéricas de SQL y HTML quedaron sin clasificar en A05, aunque la prueba por fragmentos sí registró verdaderos positivos en esa categoría. Las tres maquetas se mantuvieron fuera del CSV. La revisión del repositorio proporcionado por el docente se realiza durante la sustentación.
+
+## Comparación con HVE Core
+
+La [skill OWASP de Microsoft HVE Core](https://github.com/microsoft/hve-core/blob/main/.github/skills/security/owasp-top-10/SKILL.md) aporta referencias de OWASP Web 2025. El reporte de demostración contrasta el modelo con una revisión documental guiada de tres archivos. Encontró **cinco coincidencias** por archivo, línea y categoría en ese alcance. La información importada conserva procedencia, alcance y huella de la instantánea. [Revisión importada](../demostracion/revision_hve.json) · [Reporte HTML](../evidencias/proyecto-reservado/analisis.html#comparacion)
+
+La CLI ofrece una revisión automática independiente mediante `scan --hve`. Usa un GitHub Copilot CLI autenticado y referencias defensivas de una revisión fija de HVE Core. Agrupa los archivos de la misma instantánea del escaneo y valida la estructura, ubicación y categoría de cada resultado. El HTML muestra el alcance comparado y los casos exclusivos de cada método. La revisión automática exige autorización para enviar el código elegible a Copilot. Los resultados de HVE quedan fuera del entrenamiento y la evaluación SEMMA. Las diferencias requieren anotaciones independientes para estimar precisión o recall.
 
 ## Trazabilidad de la consigna
 
@@ -63,11 +70,11 @@ El primer proyecto aporta evidencia de **A01, A02, A04, A06 y A07** de OWASP 202
 | RF09 · JSON y HTML | [Proyecto reservado](../evidencias/proyecto-reservado/) y [proyecto contraste](../evidencias/proyecto-contraste/) |
 | RF10 · Evaluación independiente | [Anotaciones](../demostracion/anotaciones.json), [métricas y errores](../evidencias/evaluacion.json) |
 
-La demostración se ejecuta desde la raíz del repositorio a verificar con `modelo-seguridad scan . --standards owasp2025,api2023 --format json,html --output reportes`. En la defensa conviene mostrar la atribución por servicio, un caso con doble etiqueta, el estado de verificación, una categoría no evaluada y un error observado en la segunda maqueta.
+La demostración se ejecuta desde la raíz del repositorio a verificar con `modelo-seguridad scan . --standards owasp2025,api2023 --format json,html --output reportes`. En la defensa conviene mostrar la atribución por servicio, un caso con doble etiqueta, el estado de verificación, la diferencia entre una categoría con patrones entrenados y un hallazgo y un error observado en los proyectos de contraste.
 
 ## Conclusiones y límites
 
-El pipeline preparado permite reproducir el entrenamiento y aplicar el modelo sin entrenar durante la CLI. Los resultados demuestran detección para patrones concretos en cinco categorías web y cuatro de API. La cobertura semántica depende de la unidad de análisis y del vocabulario aprendido. La verificación de políticas entre servicios, la lógica de negocio, el monitoreo, la cadena de suministro y los controles efectivos en ejecución requieren evidencia adicional. Un resultado sin avisos debe interpretarse junto al alcance y al inventario de unidades. La mejora de mayor valor es ampliar la cantidad de repositorios independientes anotados y medir la generalización por proyecto.
+El pipeline preparado permite reproducir el entrenamiento y aplicar el modelo sin entrenar durante la CLI. Los resultados registran detecciones en las veinte categorías de la prueba controlada y conservan la demostración mínima de la consigna. La cobertura semántica depende de la unidad de análisis y del vocabulario aprendido. La verificación de políticas entre servicios, la lógica de negocio, el monitoreo, la cadena de suministro y los controles efectivos en ejecución requieren evidencia adicional. Un resultado sin avisos debe interpretarse junto al alcance y al inventario de unidades. La mejora de mayor valor es ampliar la cantidad de repositorios independientes anotados y medir la generalización por proyecto.
 
 ## Referencias
 

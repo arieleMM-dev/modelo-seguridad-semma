@@ -1,16 +1,176 @@
 {
   "proyecto-reservado": [
-    {"archivo": "identity-api/session_policy.py", "linea": 3, "categorias": ["A07:2025", "API2:2023"]},
-    {"archivo": "identity-api/session_policy.py", "linea": 4, "categorias": ["A04:2025"]},
-    {"archivo": "documents-api/document-policy.js", "linea": 1, "categorias": ["A01:2025", "API1:2023"]},
-    {"archivo": "gateway-api/application.yml", "linea": 1, "categorias": ["A02:2025", "API8:2023"]},
-    {"archivo": "gateway-api/application.yml", "linea": 2, "categorias": ["A06:2025", "API4:2023"]}
+    {
+      "archivo": "identity-api/session_policy.py",
+      "linea": 3,
+      "categorias": [
+        "A07:2025",
+        "API2:2023"
+      ]
+    },
+    {
+      "archivo": "identity-api/session_policy.py",
+      "linea": 4,
+      "categorias": [
+        "A04:2025"
+      ]
+    },
+    {
+      "archivo": "documents-api/document-policy.js",
+      "linea": 1,
+      "categorias": [
+        "A01:2025",
+        "API1:2023"
+      ]
+    },
+    {
+      "archivo": "gateway-api/application.yml",
+      "linea": 1,
+      "categorias": [
+        "A02:2025",
+        "API8:2023"
+      ]
+    },
+    {
+      "archivo": "gateway-api/application.yml",
+      "linea": 2,
+      "categorias": [
+        "A06:2025",
+        "API4:2023"
+      ]
+    }
   ],
   "proyecto-contraste": [
-    {"archivo": "services/events-api/settings.js", "linea": 1, "categorias": ["A07:2025", "API2:2023"]},
-    {"archivo": "services/events-api/settings.js", "linea": 2, "categorias": ["A06:2025", "API4:2023"]},
-    {"archivo": "services/events-api/settings.js", "linea": 3, "categorias": ["A04:2025"]},
-    {"archivo": "services/ops-api/application.yml", "linea": 5, "categorias": ["A07:2025", "API2:2023"]},
-    {"archivo": "services/ops-api/application.yml", "linea": 9, "categorias": ["A02:2025", "API8:2023"]}
+    {
+      "archivo": "services/events-api/settings.js",
+      "linea": 1,
+      "categorias": [
+        "A07:2025",
+        "API2:2023"
+      ]
+    },
+    {
+      "archivo": "services/events-api/settings.js",
+      "linea": 2,
+      "categorias": [
+        "A06:2025",
+        "API4:2023"
+      ]
+    },
+    {
+      "archivo": "services/events-api/settings.js",
+      "linea": 3,
+      "categorias": [
+        "A04:2025"
+      ]
+    },
+    {
+      "archivo": "services/ops-api/application.yml",
+      "linea": 5,
+      "categorias": [
+        "A07:2025",
+        "API2:2023"
+      ]
+    },
+    {
+      "archivo": "services/ops-api/application.yml",
+      "linea": 9,
+      "categorias": [
+        "A02:2025",
+        "API8:2023"
+      ]
+    }
+  ],
+  "proyecto-ampliado": [
+    {
+      "archivo": "billing-api/security.yml",
+      "linea": 2,
+      "categorias": [
+        "A03:2025"
+      ]
+    },
+    {
+      "archivo": "billing-api/security.yml",
+      "linea": 4,
+      "categorias": [
+        "A08:2025"
+      ]
+    },
+    {
+      "archivo": "billing-api/security.yml",
+      "linea": 6,
+      "categorias": [
+        "A09:2025"
+      ]
+    },
+    {
+      "archivo": "billing-api/security.yml",
+      "linea": 8,
+      "categorias": [
+        "A10:2025"
+      ]
+    },
+    {
+      "archivo": "billing-api/security.yml",
+      "linea": 10,
+      "categorias": [
+        "A01:2025",
+        "API3:2023"
+      ]
+    },
+    {
+      "archivo": "billing-api/security.yml",
+      "linea": 12,
+      "categorias": [
+        "A01:2025",
+        "API5:2023"
+      ]
+    },
+    {
+      "archivo": "billing-api/security.yml",
+      "linea": 14,
+      "categorias": [
+        "A06:2025",
+        "API6:2023"
+      ]
+    },
+    {
+      "archivo": "billing-api/security.yml",
+      "linea": 16,
+      "categorias": [
+        "A08:2025",
+        "API10:2023"
+      ]
+    },
+    {
+      "archivo": "catalog-api/policy.js",
+      "linea": 1,
+      "categorias": [
+        "A01:2025",
+        "API7:2023"
+      ]
+    },
+    {
+      "archivo": "catalog-api/policy.js",
+      "linea": 2,
+      "categorias": [
+        "A02:2025",
+        "API9:2023"
+      ]
+    },
+    {
+      "archivo": "catalog-api/web-policy.yml",
+      "linea": 2,
+      "categorias": [
+        "A05:2025"
+      ]
+    },
+    {
+      "archivo": "catalog-api/web-policy.yml",
+      "linea": 4,
+      "categorias": [
+        "A05:2025"
+      ]
+    }
   ]
 }

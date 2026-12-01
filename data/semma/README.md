@@ -1,15 +1,15 @@
 # Corpus SEMMA y diccionario de datos
 
-El conjunto final contiene **745 registros**, con **370 casos de riesgo y 375 controles no vulnerables** para el escenario descrito. Sus unidades son sentencias de código, declaraciones de política y configuraciones. La etiqueta no pretende certificar una aplicación.
+El CSV canónico integra los registros ya entregados y los de la ampliación. Los nuevos registros usan el prefijo `expanded-`. [El generador de ampliación](../../investigacion/ampliacion.py) conserva la definición explícita de los pares y las referencias o contratos de donde se derivan. El [resultado de Explore](../../notebooks/02_Explore.ipynb) resume los recuentos finales.
 
-| Procedencia | Cantidad | Criterio |
-| --- | ---: | --- |
-| Adaptaciones de documentación | 462 | Estados contrastados de opciones de FastAPI, Flask, Django, Spring Boot, NestJS, Flask-Limiter, PyJWT y jsonwebtoken. La fuente de referencia figura por fila. |
-| Contratos de aplicación | 218 | Políticas controladas de autorización de objetos, transporte y límites. Los nombres de algunos campos pertenecen a un contrato supuesto del escenario. |
-| Selección previa | 60 | Pares de Python y JavaScript de la revisión `fb45137eb9300919e8a88759b8ea5d33b5441f67` de VulnMiner, usados solo en entrenamiento. |
-| Código real del equipo | 5 | Observaciones de controles explícitos de AUTH + STEGO, con archivo, línea inicial y huella SHA-256 del archivo origen. |
+| Procedencia | Criterio |
+| --- | --- |
+| Adaptaciones de documentación | Estados contrastados de bibliotecas de Python, TypeScript y JavaScript y de formatos de configuración. La fuente primaria figura por registro. |
+| Contratos de ejemplo | Cada par cambia el control conservando su contexto. Los nombres de opciones propias de una aplicación se interpretan con las precondiciones anotadas. |
+| Selección previa | 60 pares/observaciones de Python y JavaScript seleccionados de `fb45137eb9300919e8a88759b8ea5d33b5441f67` de VulnMiner, solo en entrenamiento. |
+| Código real del equipo | 5 observaciones defensivas de AUTH + STEGO, con archivo, línea y huella SHA-256 del archivo origen. |
 
-La consigna propone [OWASP Benchmark](https://owasp.org/projects/benchmark) y [NIST SARD](https://samate.nist.gov/SARD/) como fuentes posibles. Se utilizaron como referencias de muestreo. Las adaptaciones a APIs documentadas y las anotaciones locales se declaran en el CSV.
+La ampliación toma ejemplos semánticos de fuentes primarias y crea fragmentos nuevos. [OWASP Benchmark](https://owasp.org/projects/benchmark) y [NIST SARD](https://samate.nist.gov/SARD/) se consideraron como fuentes de contraste. El CSV identifica las adaptaciones de documentación, los contratos y las observaciones de código real.
 
 ## Interpretación de las etiquetas
 
@@ -19,7 +19,9 @@ La consigna propone [OWASP Benchmark](https://owasp.org/projects/benchmark) y [N
 - **Límites** · El escenario supone una operación sujeta a límites y un mecanismo de límite integrado. Los estados de NestJS usan perfiles de throttling configurados.
 - **Expiración** · La validación se refiere a sesiones o tokens de autenticación que deben expirar. En PyJWT se declara la presencia de la claim cuando corresponde.
 
-El muestreo conserva los pares en la misma partición. Hay **545 registros de entrenamiento, 100 de validación y 100 de prueba**. Se comprobó la separación de los grupos de procedencia y de las familias declaradas, así como los duplicados normalizados. Varias plantillas documentan el mismo control con formulaciones relacionadas (por ejemplo, en un diccionario o en una llamada), por lo que el corpus sigue siendo principalmente controlado. Las métricas deben interpretarse con esa dependencia.
+- **Ampliación** · Cada patrón tiene una descripción, remediación y mapeo en el [catálogo](../../modelo_seguridad/semma/catalog.py). Por ejemplo, una consulta interpolada implica riesgo cuando el dato es externo. Un destino saliente exige evidencia sobre el origen de la URL y la política real de red. Los campos ficticios de inventario, procedencia de dependencias y auditoría representan un contrato explícito del escenario.
+
+El muestreo conserva los pares en la misma partición. Los nuevos grupos de dominios y familias se reparten entre entrenamiento, validación y prueba. Se comprobó la separación de los grupos de procedencia y de las familias declaradas, así como los duplicados normalizados. Varias plantillas documentan el mismo control con formulaciones relacionadas (por ejemplo, en un diccionario o en una llamada), por lo que el corpus sigue siendo principalmente controlado. Las métricas deben interpretarse con esa dependencia.
 
 ## Campos del CSV
 

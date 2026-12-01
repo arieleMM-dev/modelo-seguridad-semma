@@ -8,6 +8,7 @@ from string import Template
 from pathlib import Path
 
 from modelo_seguridad.semma.catalog import categories
+from .ampliacion import expanded_rows
 from .corpus import DATASET, normalize, read
 
 
@@ -175,7 +176,7 @@ def verified_local(project):
 
 
 def generate(prior, app, output=DATASET):
-    records = adapted_rows() + prior_sample(prior) + verified_local(app)
+    records = adapted_rows() + prior_sample(prior) + verified_local(app) + list(expanded_rows())
     normalize(records)
     with output.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, FIELDS, lineterminator="\n")

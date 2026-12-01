@@ -4,3 +4,19 @@ debug,CWE-489,A02:2025,API8:2023,Evidencia léxica de contexto de API y diagnós
 transport,CWE-319,A04:2025,,Sin correspondencia API automática,https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/,
 rate_limit,CWE-799,A06:2025,API4:2023,Evidencia léxica de contexto de API y límite de frecuencia,https://top10.owasp.org/2025/A06_2025-Insecure_Design/,https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/
 expiration,CWE-613,A07:2025,API2:2023,Evidencia léxica de contexto de API y expiración de la autenticación,https://top10.owasp.org/2025/A07_2025-Authentication_Failures/,https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/
+supply_chain,,A03:2025,,Sin correspondencia API automática,https://top10.owasp.org/2025/,
+sql_binding,CWE-89,A05:2025,,Sin correspondencia API automática,https://top10.owasp.org/2025/,
+html_escape,CWE-79,A05:2025,,Sin correspondencia API automática,https://top10.owasp.org/2025/,
+data_integrity,CWE-345,A08:2025,,Sin correspondencia API automática,https://top10.owasp.org/2025/,
+audit_logging,CWE-778,A09:2025,,Sin correspondencia API automática,https://top10.owasp.org/2025/,
+fail_open,CWE-636,A10:2025,,Sin correspondencia API automática,https://top10.owasp.org/2025/,
+property_access,CWE-915,A01:2025,API3:2023,El fragmento corresponde a una API y al escenario del patrón,https://top10.owasp.org/2025/,https://api-security.owasp.org/editions/2023/en/0x11-t10/
+function_access,CWE-862,A01:2025,API5:2023,El fragmento corresponde a una API y al escenario del patrón,https://top10.owasp.org/2025/,https://api-security.owasp.org/editions/2023/en/0x11-t10/
+business_flow,,A06:2025,API6:2023,El fragmento corresponde a una API y al escenario del patrón,https://top10.owasp.org/2025/,https://api-security.owasp.org/editions/2023/en/0x11-t10/
+outbound_destination,CWE-918,A01:2025,API7:2023,El fragmento corresponde a una API y al escenario del patrón,https://top10.owasp.org/2025/,https://api-security.owasp.org/editions/2023/en/0x11-t10/
+api_inventory,,A02:2025,API9:2023,El fragmento corresponde a una API y al escenario del patrón,https://top10.owasp.org/2025/,https://api-security.owasp.org/editions/2023/en/0x11-t10/
+upstream_validation,CWE-20,A08:2025,API10:2023,El fragmento corresponde a una API y al escenario del patrón,https://top10.owasp.org/2025/,https://api-security.owasp.org/editions/2023/en/0x11-t10/
+jwt_signature,CWE-347,A07:2025,API2:2023,El fragmento corresponde a una API y al escenario del patrón,https://top10.owasp.org/2025/,https://api-security.owasp.org/editions/2023/en/0x11-t10/
+tls_peer,CWE-295,A04:2025,API10:2023,El fragmento corresponde a una API y al escenario del patrón,https://top10.owasp.org/2025/,https://api-security.owasp.org/editions/2023/en/0x11-t10/
+session_cookie,CWE-614,A04:2025,,Sin correspondencia API automática,https://top10.owasp.org/2025/,
+request_size,CWE-770,A06:2025,API4:2023,El fragmento corresponde a una API y al escenario del patrón,https://top10.owasp.org/2025/,https://api-security.owasp.org/editions/2023/en/0x11-t10/

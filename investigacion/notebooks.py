@@ -68,16 +68,16 @@ plt.show()"""),
     ]),
     ("03_Modify", [
         ("m", "# Modify\n\nLimpiamos comentarios, validamos etiquetas y duplicados y extraemos palabras, bigramas "
-              "y relaciones de clave–valor. El vocabulario y el IDF se calculan en entrenamiento. "
+              "relaciones de clave–valor y señales de construcción de consultas. El vocabulario y el IDF se calculan en entrenamiento. "
               "La transformación aplica TF binaria, IDF suavizado y normalización L2."),
         ("c", """clean = corpus.normalize(corpus.read())
 parts = {kind: [r for r in clean if r['partition'] == kind] for kind in corpus.PROJECTS}
 pipeline = preprocessing(parts['train'])
 for part, examples in parts.items():
     values = matrix(examples, pipeline)
-    print(part, values.shape, 'densidad', round((values != 0).mean(), 4))
+    print(part, values.shape, 'densidad', round(values.nnz / (values.shape[0] * values.shape[1]), 4))
 display(pd.DataFrame({'señal': pipeline['feature_names'][:16], 'IDF de entrenamiento': pipeline['idf'][:16]}))"""),
-        ("m", "La matriz completa se entrega en `evidencias/matriz-caracteristicas.csv`. No se aplicó sobremuestreo. "
+        ("m", "Los valores distintos de cero de la matriz se entregan en `evidencias/matriz-caracteristicas.csv`. No se aplicó sobremuestreo. "
               "El ajuste usa pesos balanceados por etiqueta binaria en regresión y bosque, ya que cada categoría individual es minoritaria."),
     ]),
     ("04_Model", [

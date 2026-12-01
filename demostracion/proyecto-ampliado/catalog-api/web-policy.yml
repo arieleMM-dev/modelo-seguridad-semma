@@ -1,0 +1,4 @@
+template:
+  allowRawHtml: true
+db:
+  permitRawSqlStringInterpolation: true
