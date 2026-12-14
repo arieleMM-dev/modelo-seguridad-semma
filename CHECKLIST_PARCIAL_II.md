@@ -87,7 +87,7 @@
 - [x] **4.2.6** Impedir bypass de usuarios/administradores — **`Do not allow bypassing the above settings` activo en las 3 ramas**.
 - [x] **4.2.7** Configurar checks de GitHub Actions como *Required Status Checks* — **3 checks obligatorios + `Require branches to be up to date` activos en `dev`, `test` y `main`**.
 - [x] **4.2.8** Re-ejecutar controles ante nuevos commits — **Verificado en vivo (`E10` en PR #4 al subir `d84531f`) + `Dismiss stale pull request approvals` activo**.
-- [ ] **4.2.9** Activar *Require review from Code Owners* — `.github/CODEOWNERS` ya está instalado y el modelo reside en repo externo (`modelo-seguridad-semma`), pero falta agregar a tus compañeros en **Settings → Collaborators**, listar sus `@usuarios` en `.github/CODEOWNERS` y marcar **Require review from Code Owners** en Branch Protection.
+- [ ] **4.2.9** Activar *Require review from Code Owners* — `.github/CODEOWNERS` ya incluye a `@arieleMM-dev`, `@afvillacres` y `@mt-arl` en `dev`, `test` y `main` (promovido por PR #10 → #11 → #12). `mt-arl` ya es colaborador activo y `afvillacres` tiene invitación pendiente; solo falta que `afvillacres` acepte y marcar **Require review from Code Owners** en Branch Protection de `dev`, `test` y `main`.
 
 ---
 
@@ -156,8 +156,8 @@
 #### Lo único pendiente (acción grupal / manual antes de la clase del 15/12/2026) 🔜
 - [ ] **6.8 Captura de Telegram:** tomar captura de pantalla de la alerta real que llegó a tu grupo de Telegram en `E02` (PR #4) para el informe/presentación.
 - [ ] **7.4 Participación individual del equipo (MUY IMPORTANTE — 50 % de la nota):**
-  1. Invitar a tus compañeros en **Settings → Collaborators** de `proyecto-devsecops-microservicios`.
-  2. Agregar sus `@usuarios` a `.github/CODEOWNERS` y marcar **Require review from Code Owners** en *Branch Protection* (cierra al 100 % el punto 4.2 #9).
-  3. Que **cada integrante** cree al menos 1 rama `feature/<su-cambio>` desde `dev`, haga su commit y abra su Pull Request hacia `dev` (para que sus commits y PRs queden evidenciados en GitHub como exige la Sección 7.4).
+  1. `mt-arl` ya es colaborador activo; falta que `afvillacres` acepte la invitación pendiente en GitHub.
+  2. `.github/CODEOWNERS` ya tiene a `@arieleMM-dev @afvillacres @mt-arl` en `dev`, `test` y `main` (PR #10 → #11 → #12); solo falta marcar **Require review from Code Owners** en *Branch Protection* (cierra al 100 % el punto 4.2 #9).
+  3. Que **cada integrante** (`mt-arl` y `afvillacres`) cree al menos 1 rama `feature/<su-cambio>` desde `dev`, haga su commit y abra su Pull Request hacia `dev` (para que sus commits y PRs queden evidenciados en GitHub como exige la Sección 7.4).
 - [ ] **Higiene del Bot Telegram:** rotar el token en `@BotFather` y actualizar `TELEGRAM_BOT_TOKEN` en GitHub Secrets + activar **Group Privacy → Turn on**.
 - [ ] **Defensa en vivo:** cada integrante debe poder explicar y demostrar en vivo un PR bloqueado por vulnerabilidad, un salto de rama bloqueado y un ajuste al YAML/modelo.
