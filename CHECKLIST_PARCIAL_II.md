@@ -12,7 +12,7 @@
 ## 1. Estado Actual Verificado del Workspace
 
 ### A. Modelo de Minería de Datos (`modeloSeguridad/`)
-- **Repositorio Git:** `https://github.com/arieleMM-dev/modelo-seguridad-semma.git` (`origin/main` sincronizado con commit limpio `13d8c85`; cambios locales actuales de **v2.2.0 DevSecOps** listos para commit/push).
+- **Repositorio Git:** `https://github.com/arieleMM-dev/modelo-seguridad-semma.git` (`origin/main` sincronizado en commit `4f56cfc` — **v2.2.0 DevSecOps**).
 - **Versión del paquete:** `2.2.0` (`pyproject.toml`, sin dependencias externas en tiempo de ejecución).
 - **Artefacto entrenado (`modelo_seguridad/semma/modelo.json`):**
   - Versión interna: `4` (`feature_version: 4`), algoritmo seleccionado: `regresion_logistica`.
@@ -32,7 +32,7 @@
 - **Proyectos de microservicios existentes localmente:**
   1. `App/` — Microservicios `ms-users` (NestJS/TypeScript) y `ms-stego` (FastAPI/Python), con `docker-compose.yml`, contratos OpenAPI y pruebas existentes (`App/tests/integration.py`, `App/ms-users/src/app.controller.spec.ts`, `App/ms-users/test/validation.spec.ts`, `App/ms-users/test/integration.cjs`, `App/ms-stego/tests/`).
   2. `SShop_FastAPI/` — `user-service-fast-api`, `product-service-fast-api`, `order-service-fast-api`, `gateway/`, y `scripts/smoke.py`.
-  3. `ConjuntaP2/Conjunta_Morillo_Lugma-a/` — Contiene un workflow previo `.github/workflows/ci.yml` (para `main`/`develop`, con pruebas unitarias y `docker compose config`), pero **no** cumple las reglas del Parcial II (no usa `feature/* -> dev -> test -> main`, no integra el modelo SEMMA, no genera reportes de seguridad ni envía notificaciones por Telegram).
+  3. **`ProyectoPruebaModelo/` (Repositorio oficial de prueba DevSecOps — EN GITHUB):** `https://github.com/arieleMM-dev/proyecto-devsecops-microservicios.git` con ramas `main`, `test` y `dev` publicadas, kit DevSecOps instalado (`.github/workflows/devsecops-pipeline.yml`, `.github/CODEOWNERS`, `.github/devsecops/stages.json` con pruebas `DEV`/`TEST` y scripts de protección). Arquitectura políglota de **3 microservicios** (`auth-service` Python, `catalog-service` Node.js, `orders-service` Python + SQLite), `docker-compose.yml`, `docs/openapi.json` y **10 pruebas automatizadas** pasando (`10/10 OK`, SEMMA base `exit 0`). Pendiente: configurar Secrets de Telegram, activar Branch Protection en GitHub y ejecutar `E01`–`E12`.
 
 ---
 
@@ -58,10 +58,10 @@
 
 | Estado | # | Requerimiento de la consigna | Qué tenemos hoy | Qué falta implementar |
 | :---: | :---: | :--- | :--- | :--- |
-| 🟡 | 1 | Utilizar un proyecto de software basado en arquitectura de microservicios | Existen `App/` (`ms-users` + `ms-stego`) y `SShop_FastAPI/` (3 microservicios FastAPI + gateway) | Definir oficialmente qué proyecto/repositorio se entregará y asegurar que todos sus servicios compilen y corran pruebas en GitHub Actions |
-| 🟡 | 2 | Utilizar GitHub como plataforma de gestión y almacenamiento | Repositorios existentes en GitHub (`SecureShop_Lugma-a_Morillo_Villacres`, `modelo-seguridad-semma`) | Consolidar el repositorio oficial de entrega (con microservicios + modelo + workflows) y sincronizar los commits locales pendientes |
-| 🟡 | 3 | Integrar el modelo de minería de datos desarrollado previamente | `modeloSeguridad` v2.1.0 operativo en local (`modelo.json` portable sin dependencias externas) | Empaquetar/incluir el modelo dentro del repo o instalarlo de forma reproducible desde el workflow de GitHub Actions |
-| ❌ | 4 | Utilizar GitHub Actions como herramienta de automatización del pipeline | No existe workflow del Parcial II | Crear workflows YAML en `.github/workflows/` |
+| ✅ | 1 | Utilizar un proyecto de software basado en arquitectura de microservicios | `ProyectoPruebaModelo/` creado con 3 microservicios reales (`auth-service`, `catalog-service`, `orders-service`), `docker-compose.yml`, OpenAPI y 10 pruebas pasando (0 bloqueantes SEMMA) | — |
+| ✅ | 2 | Utilizar GitHub como plataforma de gestión y almacenamiento | Repositorios publicados: `arieleMM-dev/modelo-seguridad-semma` (modelo v2.2.0) y `arieleMM-dev/proyecto-devsecops-microservicios` (3 microservicios + kit DevSecOps en `main`, `test`, `dev`) | — |
+| ✅ | 3 | Integrar el modelo de minería de datos desarrollado previamente | `devsecops-pipeline.yml` ejecutado en vivo en GitHub Actions (`E01`, commit `75052fd`: SEMMA ✅ + artefacto generado) | — |
+| ✅ | 4 | Utilizar GitHub Actions como herramienta de automatización del pipeline | `.github/workflows/devsecops-pipeline.yml` verificado en vivo (4 jobs exitosos + 3 omitidos según etapa `DEV`) | — |
 | ❌ | 5 | Utilizar Telegram Bot API como mecanismo de notificación | No implementado | Crear bot con `@BotFather`, grupo de Telegram, GitHub Secrets y script HTTPS de alertas |
 | ❌ | 6 | Garantizar comunicación e integración entre componentes | Componentes aún desconectados | Conectar PR → GitHub Actions → `git diff` → CLI SEMMA → Reporte JSON/HTML → Pruebas → Telegram Bot API |
 | ❌ | 7 | Mantener trazabilidad de cambios, resultados de análisis y decisiones | Solo reportes locales manuales | Asociar cada ejecución a PR, `commit_sha`, artefactos en Actions y estado del check obligatorio |
@@ -71,10 +71,10 @@
 ### Sección 4.2 — Gestión y Protección de Ramas
 
 #### Ramas obligatorias
-- [ ] `main` — Rama estable y validada (existe `main`, falta protegerla y limpiarla para la versión estable).
-- [ ] `dev` — Rama de integración de cambios de desarrolladores (no existe todavía).
-- [ ] `test` — Rama de validación funcional, de integración y de seguridad (no existe todavía).
-- [ ] `feature/*` — Ramas temporales individuales creadas a partir de `dev` por cada integrante del equipo (ej. `feature/login`, `feature/pagos`, `feature/reportes`).
+- [x] `main` — Rama estable y validada creada y publicada en `proyecto-devsecops-microservicios` (falta activar Branch Protection).
+- [x] `dev` — Rama de integración creada y publicada en `proyecto-devsecops-microservicios` (falta activar Branch Protection).
+- [x] `test` — Rama de validación creada y publicada en `proyecto-devsecops-microservicios` (falta activar Branch Protection).
+- [x] `feature/*` — Primera rama temporal (`feature/e01-cambio-limpio`) creada desde `dev` y validada mediante PR en vivo (`E01`, commit `75052fd`). Falta añadir PRs de los demás integrantes del equipo.
 
 #### Políticas de protección (9 puntos obligatorios)
 - [ ] **4.2.1** Prohibir `push` directo a `dev`, `test` y `main` (script `setup_branch_protection.ps1/.sh` listo; falta aplicarlo en el repo destino de GitHub).
@@ -172,8 +172,8 @@
 - [x] Enlace directo al resultado de la ejecución en GitHub Actions.
 
 #### Seguridad y protección de credenciales (11 controles — Sección 4.5.2)
-- [ ] Guardar token en GitHub Secret exactamente llamado `TELEGRAM_BOT_TOKEN` (lectura por env var ya lista en `telegram.py`; falta crear el secret en GitHub).
-- [ ] Guardar chat/grupo en GitHub Secret exactamente llamado `TELEGRAM_CHAT_ID` (lectura por env var ya lista en `telegram.py`; falta crear el secret en GitHub).
+- [x] Guardar token en GitHub Secret exactamente llamado `TELEGRAM_BOT_TOKEN` (configurado en `proyecto-devsecops-microservicios`).
+- [x] Guardar chat/grupo en GitHub Secret exactamente llamado `TELEGRAM_CHAT_ID` (configurado en `proyecto-devsecops-microservicios`).
 - [x] Acceder a las credenciales exclusivamente en el paso/componente autorizado de notificaciones (inyectadas solo en el paso `notify-telegram` del job aislado `notificar-telegram`).
 - [x] Usar exclusivamente **HTTPS** contra `https://api.telegram.org/bot<TOKEN>/sendMessage` (validado con bloqueo estricto de HTTP en `telegram.py` y `test_modelo.py`).
 - [x] Evitar exposición de tokens, contraseñas o credenciales en logs del pipeline (`_sanitize_error` redacta el token en errores y nunca lo acepta por flag CLI).
@@ -190,10 +190,10 @@
 
 | ID | Escenario | Resultado esperado | Estado |
 | :---: | :--- | :--- | :---: |
-| **E01** | PR `feature/* -> dev` sin hallazgos bloqueantes | Controles exitosos y merge habilitado | ❌ Pendiente |
+| **E01** | PR `feature/* -> dev` sin hallazgos bloqueantes | Controles exitosos y merge habilitado | ✅ Verificado en vivo (`feature/e01-cambio-limpio -> dev`, commit `75052fd`) |
 | **E02** | PR `feature/* -> dev` con vulnerabilidades bloqueantes | Merge bloqueado (código `1`) y notificación Telegram enviada | ❌ Pendiente |
 | **E03** | PR `feature/* -> test` | Integración bloqueada por política de ramas | ❌ Pendiente |
-| **E04** | PR `feature/* -> main` | Integración bloqueada por política de ramas | ❌ Pendiente |
+| **E04** | PR `feature/* -> main` | Integración bloqueada por política de ramas | ✅ Verificado en vivo (PR #2 `feature/e01-cambio-limpio -> main` bloqueado por `1. Validar flujo de ramas` y `Veredicto DevSecOps`) |
 | **E05** | PR `dev -> main` | Integración bloqueada por política de ramas | ❌ Pendiente |
 | **E06** | PR `dev -> test` con controles exitosos | Promoción habilitada (incl. funcionales, API, auth/authz) | ❌ Pendiente |
 | **E07** | PR `test -> main` con controles exitosos | Integración final habilitada (validación final + versión estable) | ❌ Pendiente |
@@ -207,7 +207,7 @@
 
 ### Sección 6 — Entregables Obligatorios (9 ítems)
 
-- [ ] **6.1** Enlace al repositorio de GitHub con el código fuente completo del proyecto de microservicios + pipeline instalado.
+- [x] **6.1** Enlace al repositorio de GitHub con el código fuente completo del proyecto de microservicios + pipeline instalado (`https://github.com/arieleMM-dev/proyecto-devsecops-microservicios.git`).
 - [x] **6.2** Código fuente y archivos necesarios para la ejecución del modelo de minería de datos (`modeloSeguridad` v2.2.0 + `modelo.json`).
 - [x] **6.3** Archivos YAML correspondientes a los flujos de trabajo de GitHub Actions (`pipeline_kit.py` → `.github/workflows/devsecops-pipeline.yml`, validado con PyYAML).
 - [ ] **6.4** Configuración aplicada de las políticas de protección de las ramas (scripts `setup_branch_protection.ps1/.sh` y guía listos; falta aplicar en GitHub y capturar evidencia).
@@ -241,10 +241,10 @@
    - Implementados códigos de salida exactos `0 / 1 / 2` (Tabla 1), módulo seguro `notify-telegram` (10 campos + HTTPS + `E12`) y pruebas unitarias (`11/11 OK`).
 2. **✅ Fase B y C — Kit DevSecOps Universal (`init-pipeline`), Workflows de GitHub Actions, Notificador Telegram y Documentación — COMPLETADAS:**
    - Implementados `branch_policy.py` (`check-branch`), `stage_runner.py` (`run-stage` políglota `DEV`/`TEST`/`MAIN`), `pipeline_kit.py` (`init-pipeline` con `.github/workflows/devsecops-pipeline.yml`, `CODEOWNERS`, `stages.json` y scripts `setup_branch_protection.ps1/.sh`), `docs/arquitectura_devsecops.md`, `docs/GUIA_PIPELINE_DEVSECOPS.md` y `README.md` v2.2.0 (`14/14` pruebas OK, YAML validado con PyYAML).
-3. **🔜 Fase D — Subir v2.2.0 y desplegar en un repositorio de microservicios en GitHub:**
-   - Hacer `git commit` y `git push` de `modeloSeguridad` v2.2.0 a `modelo-seguridad-semma`.
-   - Ejecutar `modelo-seguridad init-pipeline <RUTA_REPO_MICROSERVICIOS>` en el repositorio elegido para la demo.
-   - Crear ramas `dev` y `test`, configurar GitHub Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) y ejecutar `setup_branch_protection.ps1` (o configurar en GitHub Settings).
+3. **🟡 Fase D — Desplegar en GitHub (CASI LISTA):**
+   - ✅ `modeloSeguridad` v2.2.0 subido a `modelo-seguridad-semma` (`4f56cfc`).
+   - ✅ `ProyectoPruebaModelo/` con `init-pipeline` y `stages.json` subido a `arieleMM-dev/proyecto-devsecops-microservicios` con ramas `main`, `test` y `dev`.
+   - 🔜 Crear bot de Telegram + cargar `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` en GitHub Secrets + activar Branch Protection en `dev`, `test` y `main`.
 4. **🔜 Fase E — Ejecutar y Documentar en vivo `E01`–`E12`:**
    - Ejecutar los 12 escenarios con commits/PRs de todos los integrantes del equipo siguiendo `docs/GUIA_PIPELINE_DEVSECOPS.md` y guardar los reportes JSON/HTML, enlaces de Actions y capturas de Telegram.
 
