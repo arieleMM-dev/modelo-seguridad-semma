@@ -718,13 +718,22 @@ def evidence(line: str) -> str:
         text,
     ):
         return "[Evidencia redactada por posible secreto. Consultar el archivo y la línea indicados.]"
+    _SAFE_DEP_SPEC_RE = re.compile(r"""^["'](?:@[a-z0-9._-]+/[a-z0-9._-]+|[a-z0-9._-]+|\*|latest|next|[~^><=]*\d+(?:\.\d+){0,2}(?:-[a-z0-9.]+)?)["']$""", re.I)
     text = re.sub(
         r"""(["'`])(?:\\.|(?!\1).)*\1""",
         lambda match: match[0]
         if (
             match[1] != "`"
-            and re.match(r"\s*:", text[match.end() :])
-            and set(tokens(match[0])) & SECURITY_TERMS
+            and (
+                (re.match(r"\s*:", text[match.end() :]) and set(tokens(match[0])) & SECURITY_TERMS)
+                or (
+                    _SAFE_DEP_SPEC_RE.match(match[0])
+                    and (
+                        re.match(r"\s*:", text[match.end() :])
+                        or re.search(r":\s*$", text[: match.start()])
+                    )
+                )
+            )
         )
         else "<literal omitido>",
         text,

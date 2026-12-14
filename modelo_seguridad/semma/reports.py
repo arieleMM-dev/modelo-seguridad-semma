@@ -605,6 +605,16 @@ def render_html(report):
     project = esc(report["proyecto"])
     algorithm = report["modelo"]["algoritmo"]
     standards = " · ".join(STANDARD_LABELS.get(name, name) for name in report["estandares"])
+    commit_raw = str(report.get("commit") or "")
+    commit_note = f" · Commit {esc(commit_raw[:10])}" if commit_raw and commit_raw != "no_disponible" else ""
+    scope_mode = str(report.get("alcance_analisis", {}).get("modo", "completo"))
+    general_result = str(report.get("resultado_general", "aprobado"))
+    blocking_count = int(report.get("politica_bloqueo", {}).get("hallazgos_bloqueantes", 0))
+    verdict_note = (
+        f" · Resultado: RECHAZADO ({blocking_count} bloqueantes)"
+        if general_result == "rechazado"
+        else " · Resultado: APROBADO"
+    )
     return f"""<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{SCRIPT_HASH}'; base-uri 'none'; form-action 'none'">
@@ -614,7 +624,7 @@ def render_html(report):
 <div class="layout">{sidebar(by_service, skipped)}
 <main class="workspace">
 <section id="resumen" class="heading"><h1>{project}</h1>
-<p class="muted">Informe de seguridad estática · {report["modelo"]["patrones_entrenados"]} patrones entrenados · {len(skipped)} archivos omitidos</p>
+<p class="muted">Informe de seguridad estática ({esc(scope_mode)}) · {report["modelo"]["patrones_entrenados"]} patrones entrenados · {len(skipped)} archivos omitidos{commit_note}{verdict_note}</p>
 <dl class="metrics">{summary}</dl></section>
 {overview(report, by_code, by_severity)}
 <section id="hallazgos" tabindex="-1"><div class="section-title"><h2>Hallazgos</h2>

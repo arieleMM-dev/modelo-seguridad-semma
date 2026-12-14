@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "modelo-seguridad"
-version = "2.1.0"
-description = "Análisis estático políglota local de vulnerabilidades (OWASP Web 2025 / API 2023) con modelo supervisado SEMMA v2.1"
+version = "2.2.0"
+description = "Análisis estático políglota local de vulnerabilidades (OWASP Web 2025 / API 2023) con modelo supervisado SEMMA v2.2 DevSecOps"
 requires-python = ">=3.10"
 dependencies = []
 

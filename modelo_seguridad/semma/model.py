@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from importlib.resources import files
+from pathlib import Path
 
 from .catalog import LABELS
 from .features import FEATURE_VERSION, eligible, features, tokens
@@ -13,11 +14,21 @@ MODEL_VERSION = 4
 LINEAR_ALGORITHMS = frozenset({"regresion_logistica", "svm_lineal"})
 
 
-def load_model() -> dict:
-    model = json.loads(files(__package__).joinpath("modelo.json").read_text(encoding="utf-8"))
+def load_model(model_path: Path | None = None) -> dict:
+    try:
+        raw = (
+            Path(model_path).read_text(encoding="utf-8")
+            if model_path is not None
+            else files(__package__).joinpath("modelo.json").read_text(encoding="utf-8")
+        )
+        model = json.loads(raw)
+    except (OSError, json.JSONDecodeError, UnicodeError) as exc:
+        raise ValueError(f"No se pudo cargar el modelo SEMMA: {exc}") from exc
     if (
-        model["version"] != MODEL_VERSION
-        or model["feature_version"] != FEATURE_VERSION
+        not isinstance(model, dict)
+        or model.get("version") != MODEL_VERSION
+        or model.get("feature_version") != FEATURE_VERSION
+        or not isinstance(model.get("classifiers"), dict)
         or set(model["classifiers"]) != set(LABELS)
     ):
         raise ValueError("El modelo no corresponde a la versión del preprocesamiento.")
