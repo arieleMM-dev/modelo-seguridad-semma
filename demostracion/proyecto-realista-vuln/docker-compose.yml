@@ -1,0 +1,13 @@
+services:
+  auth-service:
+    build: ./auth-service
+    privileged: true
+  orders-service:
+    build: ./orders-service
+    cap_drop: [ALL]
+  files-service:
+    build: ./files-service
+  billing-service:
+    build: ./billing-service
+  proxy-service:
+    build: ./proxy-service

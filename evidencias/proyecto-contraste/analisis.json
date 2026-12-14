@@ -1,5 +1,5 @@
 {
-  "version_reporte": 2,
+  "version_reporte": 3,
   "proyecto": "proyecto-contraste",
   "estandares": [
     "owasp2025",
@@ -7,10 +7,10 @@
   ],
   "huella_analisis": "2835a44d1e1aa5b49c5d0c94d57775ff31d80fe8d8dcad96079d373f4dafd929",
   "modelo": {
-    "algoritmo": "random_forest",
-    "version": 3,
-    "huella_dataset": "6a7df06e5b926e487647dda510166f99cee5dcb054e033916895cefceb9e255e",
-    "patrones_entrenados": 21
+    "algoritmo": "regresion_logistica",
+    "version": 4,
+    "huella_dataset": "fbd3e1f58c5ab4df4500dfb02606213198f2c3741fdb48966f76158245a5aa2e",
+    "patrones_entrenados": 31
   },
   "resumen": {
     "microservicios": 2,
@@ -53,7 +53,8 @@
         "ownership",
         "property_access",
         "function_access",
-        "outbound_destination"
+        "outbound_destination",
+        "path_traversal"
       ]
     },
     {
@@ -63,7 +64,9 @@
       "consigna": true,
       "patrones": [
         "debug",
-        "api_inventory"
+        "api_inventory",
+        "cors_misconfig",
+        "container_privilege"
       ]
     },
     {
@@ -83,7 +86,9 @@
       "patrones": [
         "transport",
         "tls_peer",
-        "session_cookie"
+        "session_cookie",
+        "hardcoded_secret",
+        "weak_crypto"
       ]
     },
     {
@@ -93,7 +98,9 @@
       "consigna": false,
       "patrones": [
         "sql_binding",
-        "html_escape"
+        "html_escape",
+        "command_injection",
+        "code_injection"
       ]
     },
     {
@@ -114,7 +121,8 @@
       "consigna": true,
       "patrones": [
         "expiration",
-        "jwt_signature"
+        "jwt_signature",
+        "missing_auth"
       ]
     },
     {
@@ -124,7 +132,8 @@
       "consigna": false,
       "patrones": [
         "data_integrity",
-        "upstream_validation"
+        "upstream_validation",
+        "unsafe_deserialization"
       ]
     },
     {
@@ -142,7 +151,8 @@
       "estado": "con_patrones_entrenados",
       "consigna": false,
       "patrones": [
-        "fail_open"
+        "fail_open",
+        "error_exposure"
       ]
     },
     {
@@ -161,7 +171,9 @@
       "consigna": true,
       "patrones": [
         "expiration",
-        "jwt_signature"
+        "jwt_signature",
+        "hardcoded_secret",
+        "missing_auth"
       ]
     },
     {
@@ -216,7 +228,9 @@
       "estado": "con_patrones_entrenados",
       "consigna": true,
       "patrones": [
-        "debug"
+        "debug",
+        "cors_misconfig",
+        "error_exposure"
       ]
     },
     {
@@ -246,7 +260,7 @@
       "formato": "JSON",
       "tipo": "manifiesto_dependencias",
       "lineas": 6,
-      "unidades_evaluadas": 0
+      "unidades_evaluadas": 1
     },
     {
       "archivo": "services/events-api/settings.js",
@@ -276,152 +290,39 @@
   "archivos_omitidos": [],
   "hallazgos": [
     {
-      "id": "VM-d1cdcc39937e",
+      "id": "VM-f088af41534f",
       "microservicio": "events-api",
       "archivo": "services/events-api/settings.js",
-      "linea": 2,
+      "linea": 1,
       "lenguaje": "JavaScript",
-      "descripcion": "Posible desactivación o ausencia de un límite declarado de frecuencia.",
-      "evidencia": {
-        "fragmento": "export const enforceApiRequestThrottle = false;",
-        "senales_modelo": [
-          {
-            "caracteristica": "w:limit",
-            "aporte_puntos": 4.895
-          },
-          {
-            "caracteristica": "w:const",
-            "aporte_puntos": -4.653
-          },
-          {
-            "caracteristica": "a:limit=false",
-            "aporte_puntos": 3.393
-          },
-          {
-            "caracteristica": "c:limit/false",
-            "aporte_puntos": 2.754
-          },
-          {
-            "caracteristica": "c:api/false",
-            "aporte_puntos": 1.819
-          },
-          {
-            "caracteristica": "a:require=false",
-            "aporte_puntos": 1.775
-          }
-        ]
-      },
-      "categorias_owasp": [
-        "A06:2025",
-        "API4:2023"
-      ],
-      "owasp_2025": [
-        "A06:2025"
-      ],
-      "owasp_api_2023": [
-        "API4:2023"
-      ],
-      "cwe": "CWE-799",
-      "patron": "rate_limit",
-      "alcance": "consigna",
-      "confianza": 0.5133,
-      "severidad": {
-        "nivel": "media",
-        "justificacion": "Las operaciones costosas podrían afectar la disponibilidad del servicio."
-      },
-      "remediacion": "Definir límites por identidad y operación, aplicarlos de forma centralizada y revisar los límites efectivos del gateway.",
-      "estado": "requiere_verificacion"
-    },
-    {
-      "id": "VM-43df2f434d54",
-      "microservicio": "events-api",
-      "archivo": "services/events-api/settings.js",
-      "linea": 5,
-      "lenguaje": "JavaScript",
-      "descripcion": "Posible desactivación o ausencia de un límite declarado de frecuencia.",
-      "evidencia": {
-        "fragmento": "export const internalRateLimitEnabled = true;",
-        "senales_modelo": [
-          {
-            "caracteristica": "c:rate/enable",
-            "aporte_puntos": 5.445
-          },
-          {
-            "caracteristica": "w:limit",
-            "aporte_puntos": 4.275
-          },
-          {
-            "caracteristica": "b:enable/true",
-            "aporte_puntos": -3.409
-          },
-          {
-            "caracteristica": "c:limit/true",
-            "aporte_puntos": 3.076
-          },
-          {
-            "caracteristica": "c:rate/true",
-            "aporte_puntos": -2.066
-          },
-          {
-            "caracteristica": "b:rate/limit",
-            "aporte_puntos": 2.056
-          }
-        ]
-      },
-      "categorias_owasp": [
-        "A06:2025",
-        "API4:2023"
-      ],
-      "owasp_2025": [
-        "A06:2025"
-      ],
-      "owasp_api_2023": [
-        "API4:2023"
-      ],
-      "cwe": "CWE-799",
-      "patron": "rate_limit",
-      "alcance": "consigna",
-      "confianza": 0.4685,
-      "severidad": {
-        "nivel": "media",
-        "justificacion": "Las operaciones costosas podrían afectar la disponibilidad del servicio."
-      },
-      "remediacion": "Definir límites por identidad y operación, aplicarlos de forma centralizada y revisar los límites efectivos del gateway.",
-      "estado": "requiere_verificacion"
-    },
-    {
-      "id": "VM-7c70ee0263ca",
-      "microservicio": "ops-api",
-      "archivo": "services/ops-api/application.yml",
-      "linea": 5,
-      "lenguaje": "YAML",
+      "unidad": "line",
       "descripcion": "Posible política que omite la expiración de sesión o token.",
       "evidencia": {
-        "fragmento": "expiration: false",
+        "fragmento": "export const apiSessionLifetimeSeconds = 0;",
         "senales_modelo": [
           {
-            "caracteristica": "b:expire/false",
-            "aporte_puntos": 8.204
-          },
-          {
-            "caracteristica": "a:expire=false",
-            "aporte_puntos": 7.014
-          },
-          {
             "caracteristica": "w:expire",
-            "aporte_puntos": 5.951
+            "aporte_puntos": 23.491
           },
           {
-            "caracteristica": "c:session/false",
-            "aporte_puntos": 2.759
+            "caracteristica": "a:session=zero",
+            "aporte_puntos": 18.972
           },
           {
-            "caracteristica": "w:false",
-            "aporte_puntos": 2.418
+            "caracteristica": "c:session/zero",
+            "aporte_puntos": 18.972
           },
           {
-            "caracteristica": "c:expire/false",
-            "aporte_puntos": 1.471
+            "caracteristica": "b:session/expire",
+            "aporte_puntos": 16.748
+          },
+          {
+            "caracteristica": "c:expire/zero",
+            "aporte_puntos": 15.462
+          },
+          {
+            "caracteristica": "a:expire=zero",
+            "aporte_puntos": 15.194
           }
         ]
       },
@@ -438,7 +339,120 @@
       "cwe": "CWE-613",
       "patron": "expiration",
       "alcance": "consigna",
-      "confianza": 0.5475,
+      "confianza": 0.7704,
+      "severidad": {
+        "nivel": "alta",
+        "justificacion": "Si controla sesiones activas, puede prolongar el uso de una sesión comprometida."
+      },
+      "remediacion": "Exigir expiración explícita, verificarla del lado del servidor y definir invalidación y renovación según el flujo de autenticación.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-2e67f7c7d529",
+      "microservicio": "events-api",
+      "archivo": "services/events-api/settings.js",
+      "linea": 3,
+      "lenguaje": "JavaScript",
+      "unidad": "line",
+      "descripcion": "Posible política de transporte sin cifrado obligatorio.",
+      "evidencia": {
+        "fragmento": "export const apiTransportProtocol = <literal omitido>;",
+        "senales_modelo": [
+          {
+            "caracteristica": "s:net/insecure_transport",
+            "aporte_puntos": 63.385
+          },
+          {
+            "caracteristica": "w:http",
+            "aporte_puntos": 23.668
+          },
+          {
+            "caracteristica": "c:api/http",
+            "aporte_puntos": 20.767
+          },
+          {
+            "caracteristica": "w:transport",
+            "aporte_puntos": 13.398
+          },
+          {
+            "caracteristica": "b:export/const",
+            "aporte_puntos": 3.945
+          },
+          {
+            "caracteristica": "w:export",
+            "aporte_puntos": 3.412
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A04:2025"
+      ],
+      "owasp_2025": [
+        "A04:2025"
+      ],
+      "owasp_api_2023": [],
+      "cwe": "CWE-319",
+      "patron": "transport",
+      "alcance": "consigna",
+      "confianza": 0.7883,
+      "severidad": {
+        "nivel": "media",
+        "justificacion": "Si el canal transporta información sensible, su confidencialidad puede verse afectada."
+      },
+      "remediacion": "Exigir HTTPS/TLS en la comunicación y comprobar la configuración efectiva en el proxy y en los servicios internos.",
+      "estado": "requiere_verificacion"
+    },
+    {
+      "id": "VM-7c70ee0263ca",
+      "microservicio": "ops-api",
+      "archivo": "services/ops-api/application.yml",
+      "linea": 5,
+      "lenguaje": "YAML",
+      "unidad": "line",
+      "descripcion": "Posible política que omite la expiración de sesión o token.",
+      "evidencia": {
+        "fragmento": "expiration: false",
+        "senales_modelo": [
+          {
+            "caracteristica": "w:expire",
+            "aporte_puntos": 17.202
+          },
+          {
+            "caracteristica": "c:expire/false",
+            "aporte_puntos": 15.019
+          },
+          {
+            "caracteristica": "a:expire=false",
+            "aporte_puntos": 14.805
+          },
+          {
+            "caracteristica": "b:session/expire",
+            "aporte_puntos": 11.008
+          },
+          {
+            "caracteristica": "c:session/false",
+            "aporte_puntos": 9.578
+          },
+          {
+            "caracteristica": "w:session",
+            "aporte_puntos": 8.42
+          }
+        ]
+      },
+      "categorias_owasp": [
+        "A07:2025",
+        "API2:2023"
+      ],
+      "owasp_2025": [
+        "A07:2025"
+      ],
+      "owasp_api_2023": [
+        "API2:2023"
+      ],
+      "cwe": "CWE-613",
+      "patron": "expiration",
+      "alcance": "consigna",
+      "confianza": 0.9313,
       "severidad": {
         "nivel": "alta",
         "justificacion": "Si controla sesiones activas, puede prolongar el uso de una sesión comprometida."
@@ -452,33 +466,34 @@
       "archivo": "services/ops-api/application.yml",
       "linea": 9,
       "lenguaje": "YAML",
+      "unidad": "line",
       "descripcion": "Posible modo de depuración o diagnóstico detallado habilitado.",
       "evidencia": {
         "fragmento": "debug: true",
         "senales_modelo": [
           {
+            "caracteristica": "s:debug/enabled",
+            "aporte_puntos": 1.857
+          },
+          {
             "caracteristica": "a:debug=true",
-            "aporte_puntos": 14.583
-          },
-          {
-            "caracteristica": "b:debug/true",
-            "aporte_puntos": 10.301
-          },
-          {
-            "caracteristica": "w:debug",
-            "aporte_puntos": 10.071
-          },
-          {
-            "caracteristica": "w:true",
-            "aporte_puntos": 9.568
+            "aporte_puntos": 0.997
           },
           {
             "caracteristica": "c:debug/true",
-            "aporte_puntos": 4.167
+            "aporte_puntos": 0.997
           },
           {
-            "caracteristica": "w:api",
-            "aporte_puntos": 3.004
+            "caracteristica": "b:debug/true",
+            "aporte_puntos": 0.572
+          },
+          {
+            "caracteristica": "w:debug",
+            "aporte_puntos": 0.39
+          },
+          {
+            "caracteristica": "w:true",
+            "aporte_puntos": 0.135
           }
         ]
       },
@@ -495,7 +510,7 @@
       "cwe": "CWE-489",
       "patron": "debug",
       "alcance": "consigna",
-      "confianza": 0.7193,
+      "confianza": 0.9989,
       "severidad": {
         "nivel": "media",
         "justificacion": "En un entorno expuesto, el diagnóstico puede revelar detalles internos."

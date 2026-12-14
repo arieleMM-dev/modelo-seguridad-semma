@@ -1,4 +1,6 @@
-"""Descubre servicios y aplica inferencia local sin importar ni ejecutar el proyecto."""
+"""Descubre servicios y aplica inferencia local políglota (líneas + bloques AST) sin ejecutar el proyecto."""
+
+from __future__ import annotations
 
 import hashlib
 import os
@@ -9,25 +11,48 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .catalog import CONTROLS, LAB_CODES, LAB_PATTERNS, STANDARDS, categories
-from .features import api_context, eligible, evidence, tokens, without_comment
+from .features import api_context, evidence, without_comment
 from .model import predict
+from .parser import extract_units
 
 COMPOSE = {"compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml"}
-MANIFESTS = {"package.json", "pyproject.toml", "requirements.txt", "Pipfile", "Dockerfile",
-             "pom.xml", "build.gradle", "build.gradle.kts"}
-LANGUAGES = {".py": "Python", ".js": "JavaScript", ".mjs": "JavaScript", ".cjs": "JavaScript",
-             ".jsx": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript"}
-CONFIG = {".yml", ".yaml", ".json", ".toml", ".properties", ".ini", ".xml"}
-EXCLUDED = {"node_modules", "vendor", "dist", "build", "__pycache__", "coverage", "reportes",
-            "venv", "package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml"}
+MANIFESTS = {
+    "package.json", "pyproject.toml", "requirements.txt", "Pipfile", "Dockerfile",
+    "pom.xml", "build.gradle", "build.gradle.kts", "go.mod", "composer.json",
+    "Gemfile", "Cargo.toml",
+}
+SERVICE_DIR_RE = re.compile(r"^(?:(?:ms|svc|api|service)-[\w-]+|[\w-]+-(?:service|api|ms|svc))$", re.I)
+LANGUAGES = {
+    ".py": "Python",
+    ".js": "JavaScript", ".mjs": "JavaScript", ".cjs": "JavaScript", ".jsx": "JavaScript",
+    ".ts": "TypeScript", ".tsx": "TypeScript",
+    ".java": "Java", ".kt": "Kotlin",
+    ".go": "Go",
+    ".php": "PHP",
+    ".cs": "C#",
+    ".rb": "Ruby",
+    ".sh": "Shell",
+}
+CONFIG = {".yml", ".yaml", ".json", ".toml", ".properties", ".ini", ".xml", ".conf"}
+EXCLUDED = {
+    "node_modules", "vendor", "dist", "build", "__pycache__", "coverage", "reportes",
+    "venv", "target", "bin", "obj", ".pytest_cache",
+    "package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml",
+    "poetry.lock", "composer.lock", "go.sum",
+}
 MAX_BYTES = 1024 * 1024
 FRAMEWORKS = {
     "NestJS": "@nestjs/core",
     "Express": "express",
+    "Fastify": "fastify",
     "FastAPI": "fastapi",
     "Django": "django",
     "Flask": "flask",
     "Spring Boot": "spring-boot",
+    "Gin": "github.com/gin-gonic/gin",
+    "Echo": "github.com/labstack/echo",
+    "Laravel": "laravel/framework",
+    "ASP.NET Core": "Microsoft.AspNetCore",
 }
 
 
@@ -38,44 +63,68 @@ class Service:
     discovery: str
 
 
-def file_language(path):
-    if path.suffix.lower() in LANGUAGES:
-        return LANGUAGES[path.suffix.lower()]
-    if path.suffix.lower() in CONFIG or path.name in MANIFESTS or path.name.startswith("Dockerfile."):
+def is_manifest(path: Path) -> bool:
+    name = path.name
+    lower = name.lower()
+    return (
+        name in MANIFESTS
+        or lower.startswith(("dockerfile.", "requirements"))
+        or path.suffix.lower() == ".csproj"
+    )
+
+
+def file_language(path: Path) -> str | None:
+    suffix = path.suffix.lower()
+    name = path.name
+    lower = name.lower()
+    if suffix in LANGUAGES:
+        return LANGUAGES[suffix]
+    if lower == "dockerfile" or lower.startswith("dockerfile."):
+        return "Dockerfile"
+    if lower == ".env" or lower.startswith(".env."):
+        return "INI"
+    if suffix in CONFIG or is_manifest(path):
         return {
             ".yml": "YAML", ".yaml": "YAML", ".json": "JSON", ".toml": "TOML",
-            ".properties": "Properties", ".ini": "INI", ".xml": "XML",
-        }.get(path.suffix.lower(), "Configuración")
+            ".properties": "Properties", ".ini": "INI", ".xml": "XML", ".conf": "Configuración",
+            ".csproj": "XML",
+        }.get(suffix, "Configuración")
     return None
 
 
-def file_kind(path, source):
+def file_kind(path: Path, source: str) -> str:
     name = path.name.lower()
     if path.suffix.lower() in LANGUAGES:
         return "codigo_fuente"
     if name in COMPOSE or name.startswith("dockerfile"):
         return "contenedor"
-    if ("openapi" in name or "swagger" in name
-            or re.search(r'(?m)^\s*["\']?(?:openapi|swagger)["\']?\s*:', source)):
+    if (
+        "openapi" in name
+        or "swagger" in name
+        or re.search(r'(?m)^\s*["\']?(?:openapi|swagger)["\']?\s*:', source)
+    ):
         return "definicion_api"
-    if path.name in MANIFESTS:
+    if is_manifest(path):
         return "manifiesto_dependencias"
     return "configuracion"
 
 
-def redirected(path):
+def redirected(path: Path) -> bool:
     info = path.lstat()
-    return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0)
-                                            & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
 
 
-def walk(root, output, skipped):
+def walk(root: Path, output: Path, skipped: list[dict[str, str]]):
     def error(exc):
         path = Path(exc.filename) if exc.filename else root
         skipped.append({"archivo": path.relative_to(root).as_posix(), "motivo": type(exc).__name__})
 
-    def allowed(path):
-        if path.name.startswith(".") or path.name.lower() in EXCLUDED or path == output:
+    def allowed(path: Path) -> bool:
+        lower = path.name.lower()
+        is_dotenv = lower == ".env" or lower.startswith(".env.")
+        if (path.name.startswith(".") and not is_dotenv) or lower in EXCLUDED or path == output:
             return False
         try:
             return not redirected(path)
@@ -92,7 +141,7 @@ def walk(root, output, skipped):
                 yield path
 
 
-def source_text(path):
+def source_text(path: Path) -> tuple[str | None, str]:
     try:
         with path.open("rb") as source:
             content = source.read(MAX_BYTES + 1)
@@ -105,7 +154,7 @@ def source_text(path):
         return None, type(exc).__name__
 
 
-def compose_services(text, base, root):
+def compose_services(text: str, base: Path, root: Path) -> list[Service]:
     """Reconoce el subconjunto de Compose con contextos locales literales."""
     services = []
     declared = False
@@ -154,8 +203,8 @@ def compose_services(text, base, root):
     return services
 
 
-def discover(root, files, sources):
-    selected = {}
+def discover(root: Path, files: list[Path], sources: dict[Path, str]) -> list[Service]:
+    selected: dict[Path, Service] = {}
     for path in files:
         if path.name in COMPOSE and path in sources:
             for service in compose_services(sources[path], path.parent, root):
@@ -163,63 +212,86 @@ def discover(root, files, sources):
     compose_dirs = set(selected)
 
     manifest_dirs = sorted(
-        {path.parent for path in files if path.name in MANIFESTS and path.parent != root},
+        {path.parent for path in files if is_manifest(path) and path.parent != root},
         key=lambda path: (len(path.parts), path.as_posix()),
     )
     for directory in manifest_dirs:
-        if (any(directory.is_relative_to(service) for service in selected)
-                or any(service.is_relative_to(directory) for service in compose_dirs)):
+        if (
+            any(directory.is_relative_to(service) for service in selected)
+            or any(service.is_relative_to(directory) for service in compose_dirs)
+        ):
             continue
         selected[directory] = Service(directory, directory.name, "manifiesto")
     for path in files:
         parts = path.relative_to(root).parts
-        if len(parts) >= 3 and parts[0] in {"services", "microservices", "apps"}:
+        if len(parts) >= 3 and parts[0] in {"services", "microservices", "apps", "packages"}:
             directory = root.joinpath(*parts[:2])
-            if not any(directory.is_relative_to(service) or service.is_relative_to(directory)
-                       for service in selected):
+            if not any(
+                directory.is_relative_to(service) or service.is_relative_to(directory)
+                for service in selected
+            ):
                 selected[directory] = Service(directory, directory.name, "estructura")
+        elif len(parts) >= 2 and SERVICE_DIR_RE.match(parts[0]):
+            directory = root / parts[0]
+            if directory.is_dir() and not any(
+                directory.is_relative_to(service) or service.is_relative_to(directory)
+                for service in selected
+            ):
+                selected[directory] = Service(directory, directory.name, "estructura")
+    if not selected and any(is_manifest(path) and path.parent == root for path in files):
+        selected[root] = Service(root, root.name, "raíz")
     names = Counter(service.name for service in selected.values())
     return sorted(
-        (Service(item.directory, item.name if names[item.name] == 1 else item.directory.relative_to(root).as_posix(), item.discovery)
-         for item in selected.values()),
+        (
+            Service(
+                item.directory,
+                item.name if names[item.name] == 1 else item.directory.relative_to(root).as_posix(),
+                item.discovery,
+            )
+            for item in selected.values()
+        ),
         key=lambda item: item.directory.relative_to(root).as_posix(),
     )
 
 
-def units(path, source):
-    parents = []
-    nested = path.suffix.lower() in {".yaml", ".yml"}
-    for number, original in enumerate(source.splitlines(), 1):
-        line = without_comment(original).rstrip()
-        if not line.strip() or len(line) > 1500:
-            continue
-        if nested:
-            depth = len(line) - len(line.lstrip())
-            while parents and parents[-1][0] >= depth:
-                parents.pop()
-            if re.fullmatch(r"[\w.-]+:", line.strip()):
-                parents.append((depth, line.strip()[:-1]))
+def _deduplicate_file_findings(raw_findings: list[tuple[str, int, int, str, dict]]) -> list[dict]:
+    """Si un patrón se detecta en línea exacta y además en su bloque contenedor, conserva la línea exacta."""
+    line_hits: dict[str, list[int]] = {}
+    for unit_kind, line, _end, label, item in raw_findings:
+        if unit_kind == "line":
+            line_hits.setdefault(label, []).append(line)
+
+    kept: list[dict] = []
+    seen_keys: set[tuple[int, str]] = set()
+    # Line-level first, then block-level if not already covered by a line hit inside [line..end]
+    ordered = sorted(raw_findings, key=lambda x: (0 if x[0] == "line" else 1, x[1], x[3]))
+    for unit_kind, line, end_line, label, item in ordered:
+        if unit_kind != "line":
+            if any(line <= hit <= max(line, end_line) for hit in line_hits.get(label, ())):
                 continue
-        context = " ".join([*(value for _, value in parents), line.strip()])
-        words = tokens(context)
-        if eligible(words):
-            yield number, context, line, words
+        dedup_key = (line, label)
+        if dedup_key in seen_keys:
+            continue
+        seen_keys.add(dedup_key)
+        kept.append(item)
+    return kept
 
 
-def scan(root, model, standards, output, *, on_source=None):
-    skipped = []
+def scan(root: Path, model: dict, standards, output: Path, *, on_source=None) -> dict:
+    skipped: list[dict[str, str]] = []
     paths = list(walk(root, output, skipped))
     compose = {path: source_text(path) for path in paths if path.name in COMPOSE}
     services = discover(root, paths, {path: text for path, (text, reason) in compose.items() if not reason})
     service_paths = sorted(services, key=lambda service: -len(service.directory.parts))
     selected_catalog = {code: title for standard in standards for code, title in STANDARDS[standard].items()}
     coverage = {code for control in CONTROLS.values() for code in (control.web, control.api) if code}
-    findings = []
+    findings: list[dict] = []
     snapshot = hashlib.sha256()
     inventory = []
     languages = set()
     service_languages = {service.name: set() for service in services}
     service_frameworks = {service.name: set() for service in services}
+
     for path in paths:
         relative = path.relative_to(root).as_posix()
         source, reason = compose.pop(path) if path in compose else source_text(path)
@@ -227,7 +299,7 @@ def scan(root, model, standards, output, *, on_source=None):
             skipped.append({"archivo": relative, "motivo": reason})
             continue
         service = next((item.name for item in service_paths if path.is_relative_to(item.directory)), "raíz")
-        language = file_language(path)
+        language = file_language(path) or "Desconocido"
         languages.add(language)
         kind = file_kind(path, source)
         if service in service_languages:
@@ -236,16 +308,25 @@ def scan(root, model, standards, output, *, on_source=None):
             if kind == "manifiesto_dependencias":
                 normalized_source = source.lower()
                 for framework, marker in FRAMEWORKS.items():
-                    if re.search(r"(?<![\w.-])" + re.escape(marker) + r"(?![\w.-])", normalized_source):
+                    if re.search(r"(?<![\w.-])" + re.escape(marker.lower()) + r"(?![\w.-])", normalized_source):
                         service_frameworks[service].add(framework)
         if on_source is not None:
             on_source(relative, language, source)
         snapshot.update(relative.encode("utf-8") + b"\0" + hashlib.sha256(source.encode("utf-8")).digest())
         is_api = kind == "definicion_api" or api_context(relative, source)
-        checked = 0
-        for line, context, original, words in units(path, source):
-            checked += 1
-            for label, confidence, categorized, signals in predict(model, context, include_pending=True, words=words):
+
+        extracted = extract_units(path, source, language)
+        file_raw_findings: list[tuple[str, int, int, str, dict]] = []
+        for unit in extracted:
+            preds = predict(
+                model,
+                unit.context,
+                include_pending=True,
+                words=unit.words,
+                kind=unit.kind,
+                language=language,
+            )
+            for label, confidence_score, categorized, signals in preds:
                 control = CONTROLS[label]
                 codes = [code for code in categories(label, is_api) if code in selected_catalog]
                 if not codes:
@@ -254,48 +335,79 @@ def scan(root, model, standards, output, *, on_source=None):
                     "nivel": control.severity if categorized else "pendiente",
                     "justificacion": control.impact if categorized else "La evidencia requiere revisión antes de estimar impacto.",
                 }
-                key = f"{relative}:{line}:{label}"
-                findings.append({
+                key = f"{relative}:{unit.line}:{label}"
+                finding_item = {
                     "id": "VM-" + hashlib.sha256(key.encode()).hexdigest()[:12],
-                    "microservicio": service, "archivo": relative, "linea": line, "lenguaje": language,
+                    "microservicio": service,
+                    "archivo": relative,
+                    "linea": unit.line,
+                    "lenguaje": language,
+                    "unidad": unit.kind,
                     "descripcion": control.description if categorized else "Patrón de seguridad pendiente de clasificación.",
-                    "evidencia": {"fragmento": evidence(original), "senales_modelo": signals},
+                    "evidencia": {"fragmento": evidence(unit.original), "senales_modelo": signals},
                     "categorias_owasp": codes if categorized else [],
                     "owasp_2025": [code for code in codes if code.endswith(":2025")] if categorized else [],
                     "owasp_api_2023": [code for code in codes if code.endswith(":2023")] if categorized else [],
                     "cwe": (control.cwe or None) if categorized else None,
                     "patron": label if categorized else None,
                     "alcance": ("consigna" if label in LAB_PATTERNS else "ampliacion") if categorized else None,
-                    "confianza": round(confidence, 4), "severidad": severity,
+                    "confianza": round(confidence_score, 4),
+                    "severidad": severity,
                     "remediacion": control.remediation if categorized else "Revisar el contexto y corroborar el control efectivo.",
                     "estado": "requiere_verificacion" if categorized else "pendiente_de_revision",
-                })
-        inventory.append({"archivo": relative, "microservicio": service,
-                          "formato": language, "tipo": kind, "lineas": len(source.splitlines()),
-                          "unidades_evaluadas": checked})
+                }
+                file_raw_findings.append((unit.kind, unit.line, unit.end_line, label, finding_item))
+
+        findings.extend(_deduplicate_file_findings(file_raw_findings))
+        inventory.append({
+            "archivo": relative,
+            "microservicio": service,
+            "formato": language,
+            "tipo": kind,
+            "lineas": len(source.splitlines()),
+            "unidades_evaluadas": len(extracted),
+        })
+
     return {
-        "version_reporte": 2, "proyecto": root.name, "estandares": list(standards),
+        "version_reporte": 3,
+        "proyecto": root.name,
+        "estandares": list(standards),
         "huella_analisis": snapshot.hexdigest(),
-        "modelo": {"algoritmo": model["algorithm"], "version": model["version"],
-                   "huella_dataset": model["dataset_sha256"], "patrones_entrenados": len(model["classifiers"])},
+        "modelo": {
+            "algoritmo": model["algorithm"],
+            "version": model["version"],
+            "huella_dataset": model["dataset_sha256"],
+            "patrones_entrenados": len(model["classifiers"]),
+        },
         "resumen": {
-            "microservicios": len(services), "archivos_analizados": len(inventory),
-            "archivos_omitidos": len(skipped), "lenguajes_y_formatos": sorted(languages),
+            "microservicios": len(services),
+            "archivos_analizados": len(inventory),
+            "archivos_omitidos": len(skipped),
+            "lenguajes_y_formatos": sorted(languages),
             "hallazgos_potenciales": len(findings),
             "pendientes_de_revision": sum(item["estado"] == "pendiente_de_revision" for item in findings),
         },
         "microservicios": [
-            {"nombre": service.name, "directorio": service.directory.relative_to(root).as_posix(),
-             "descubrimiento": service.discovery, "lenguajes": sorted(service_languages[service.name]),
-             "tecnologias_detectadas": sorted(service_frameworks[service.name])}
+            {
+                "nombre": service.name,
+                "directorio": service.directory.relative_to(root).as_posix(),
+                "descubrimiento": service.discovery,
+                "lenguajes": sorted(service_languages[service.name]),
+                "tecnologias_detectadas": sorted(service_frameworks[service.name]),
+            }
             for service in services
         ],
         "catalogo": [
-            {"codigo": code, "nombre": title,
-             "estado": "con_patrones_entrenados" if code in coverage else "no_evaluada",
-             "consigna": code in LAB_CODES,
-             "patrones": [name for name, control in CONTROLS.items() if code in (control.web, control.api)]}
+            {
+                "codigo": code,
+                "nombre": title,
+                "estado": "con_patrones_entrenados" if code in coverage else "no_evaluada",
+                "consigna": code in LAB_CODES,
+                "patrones": [name for name, control in CONTROLS.items() if code in (control.web, control.api)],
+            }
             for code, title in selected_catalog.items()
         ],
-        "inventario": inventory, "archivos_omitidos": skipped, "hallazgos": findings,
+        "inventario": inventory,
+        "archivos_omitidos": skipped,
+        "hallazgos": findings,
     }

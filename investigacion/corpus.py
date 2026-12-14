@@ -1,10 +1,11 @@
-"""Carga y valida procedencia, anotaciones y particiones del corpus final."""
+"""Carga y valida procedencia, anotaciones y particiones del corpus SEMMA v2.0."""
+
+from __future__ import annotations
 
 import csv
 import hashlib
 import re
 from collections import Counter
-
 from pathlib import Path
 
 from modelo_seguridad.semma.catalog import categories
@@ -15,24 +16,24 @@ DATASET = ROOT / "data" / "semma" / "dataset.csv"
 PROJECTS = ("train", "validation", "test")
 
 
-def read(path=DATASET):
+def read(path: Path = DATASET) -> list[dict[str, str]]:
     with path.open(encoding="utf-8", newline="") as infile:
         return list(csv.DictReader(infile))
 
 
-def normalize(rows):
-    """Valida anotación y separación y aplica la misma representación de la CLI."""
-    seen = set()
-    group_partitions = {}
-    fingerprints = {}
-    cleaned = []
+def normalize(rows: list[dict[str, str]]) -> list[dict[str, object]]:
+    """Valida anotación y separación y aplica la misma representación híbrida de la CLI."""
+    seen: set[str] = set()
+    group_partitions: dict[tuple[str, str], str] = {}
+    fingerprints: dict[str, tuple[str, tuple[str, ...]]] = {}
+    cleaned: list[dict[str, object]] = []
     for row in rows:
         labels = tuple(filter(None, row["patterns"].split("|")))
         api = str(row["api_context"]) == "1"
         expected = sorted({code for label in labels for code in categories(label, api)})
         annotated = sorted(filter(None, row["owasp"].split("|")))
         if expected != annotated or bool(labels) != (str(row["is_vulnerable"]) == "1"):
-            raise ValueError(f"Etiquetas inconsistentes en {row['id']}")
+            raise ValueError(f"Etiquetas inconsistentes en {row['id']}: esperado={expected} anotado={annotated}")
         if row["partition"] not in PROJECTS or not all(row[key] for key in ("id", "project", "family", "content")):
             raise ValueError(f"Registro incompleto o partición inválida: {row['id']}")
         for key in ("project", "family"):
@@ -40,20 +41,28 @@ def normalize(rows):
             if group_partitions.setdefault(group, row["partition"]) != row["partition"]:
                 raise ValueError(f"Filtración entre particiones: {group}")
         content = without_comment(row["content"]).strip()
-        fingerprint = hashlib.sha256(re.sub(r"\s+", "", content).lower().encode()).hexdigest()
+        if not content:
+            continue
+        fingerprint = hashlib.sha256(re.sub(r"\s+", "", content).lower().encode("utf-8")).hexdigest()
         if fingerprints.setdefault(fingerprint, (row["partition"], labels)) != (row["partition"], labels):
             raise ValueError(f"Texto duplicado entre particiones o con etiquetas contradictorias: {row['id']}")
         if fingerprint in seen:
             continue
         seen.add(fingerprint)
+        unit_kind = row.get("unit_kind") or ("block" if "\n" in content else "line")
+        language = row.get("language") or ""
         cleaned.append({
-            **row, "content": content, "target": labels, "is_api": api,
-            "features": features(content),
+            **row,
+            "content": content,
+            "unit_kind": unit_kind,
+            "target": labels,
+            "is_api": api,
+            "features": features(content, kind=unit_kind, language=language),
         })
     return cleaned
 
 
-def describe(rows):
+def describe(rows: list[dict[str, object]]) -> dict[str, object]:
     return {
         "registros": len(rows),
         "proyectos": len({row["project"] for row in rows}),
@@ -66,13 +75,11 @@ def describe(rows):
         "lenguajes_formatos": dict(Counter(row["language"] for row in rows)),
         "clases": dict(Counter("vulnerable" if str(row["is_vulnerable"]) == "1" else "no vulnerable" for row in rows)),
         "categorias": dict(sorted(Counter(
-            code for row in rows for code in row["owasp"].split("|") if code
+            code for row in rows for code in str(row["owasp"]).split("|") if code
         ).items())),
         "longitud_caracteres": {
-            "min": min(len(row["content"]) for row in rows),
-            "promedio": round(sum(len(row["content"]) for row in rows) / len(rows), 2),
-            "max": max(len(row["content"]) for row in rows),
+            "min": min(len(str(row["content"])) for row in rows),
+            "promedio": round(sum(len(str(row["content"])) for row in rows) / len(rows), 2),
+            "max": max(len(str(row["content"])) for row in rows),
         },
     }
-
-

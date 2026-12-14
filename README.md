@@ -1,64 +1,125 @@
-# Modelo de seguridad
+# Modelo de Seguridad (`modelo-seguridad`)
 
-**Laboratorio de minería de datos en microservicios · Versión 1.3.0**
+**Análisis estático políglota de vulnerabilidades en microservicios mediante minería de datos supervisada (SEMMA) · Versión 2.1.0**
 
-La CLI descubre servicios, lee código, definiciones de API y configuración, y aplica un clasificador multietiqueta entrenado con SEMMA. El escaneo funciona localmente con el modelo serializado. El modo del laboratorio es `scan`.
+`modelo-seguridad` es una herramienta CLI local y portable (sin dependencia de LLMs ni envío de código a la nube en su modo base) que descubre microservicios, analiza código fuente, rutas/bloques AST, manifiestos y archivos de configuración, y clasifica vulnerabilidades potenciales bajo **OWASP Top 10:2025** y **OWASP API Security Top 10:2023**.
 
-## Ejecutar la entrega
+---
 
-Desde la carpeta `modeloSeguridad`, instala el programa con Python 3.14 en Windows.
+## Características principales (v2.1.0)
 
+* **100 % local y supervisado (SEMMA):** inferencia en Python puro (`modelo_seguridad/semma/modelo.json`, ~1.7 MB) entrenada con **50,915 registros únicos** (código realista políglota, bloques multilínea, configuraciones y *hard negatives*) sin fugas entre particiones (`train`/`validation`/`test` separados por proyecto y familia).
+* **Análisis híbrido línea + bloques AST/sintácticos:** detecta tanto *sinks* peligrosos en una línea (SQLi, inyección de comandos/código, secretos hardcodeados, cripto débil, deserialización insegura, dependencias `*`/`latest`, CORS inseguro) como **ausencia de controles** en bloques completos (BOLA/IDOR, BFLA, endpoints sin autenticación, listados sin paginación, *fail-open* en guards o `catch`, Dockerfiles sin `USER` no privilegiado).
+* **Cobertura políglota (12 lenguajes y formatos):** Python, TypeScript, JavaScript, Java, Kotlin, Go, PHP, C#, Ruby, Shell, YAML/Compose/K8s, Dockerfile, JSON, Properties, INI, TOML y `.env*`.
+* **Cobertura OWASP completa (31 patrones):** las **10 categorías de OWASP Web 2025 (`A01`–`A10`)** y las **10 categorías de OWASP API Security 2023 (`API1`–`API10`)**, con severidades (`critica`, `alta`, `media`, `baja`), CWE, evidencia redactada de secretos, remediación y explicabilidad de señales.
+* **Descubrimiento automático de microservicios:** identifica servicios por `docker-compose.yml`/`compose.yml`, manifiestos (`package.json`, `pyproject.toml`, `requirements*.txt`, `Dockerfile*`, `pom.xml`, `build.gradle*`, `go.mod`, `composer.json`, `*.csproj`, `Gemfile`, `Cargo.toml`), estructura de monorepo (`services/*`, `microservices/*`, `apps/*`, `ms-*`, `*-service`, `*-api`) o servicio único en raíz.
+
+---
+
+## Instalación rápida (cualquier PC: Windows, Linux o macOS)
+
+Requisitos: **Python 3.10 o superior**. La CLI de análisis no requiere librerías externas de Machine Learning para ejecutarse.
+
+### Windows (PowerShell)
 ```powershell
-py -3.14 -m venv .venv --without-pip
-py -3.14 -m pip --python .venv install .
-$modelo = (Resolve-Path .\.venv\Scripts\modelo-seguridad.exe).Path
-Set-Location .\demostracion\proyecto-reservado
-& $modelo scan . --standards owasp2025,api2023 --format json,html --output reportes
+git clone <URL-DEL-REPOSITORIO>
+cd modeloSeguridad
+
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -e .
 ```
 
-Puedes sustituir `Set-Location` por la ruta de cualquier repositorio local. Los reportes quedan en la ruta indicada por `--output`; usa otro nombre de carpeta para repetir la ejecución sin sobreescribir uno anterior. El mismo escaneo funciona con `python -m modelo_seguridad scan .` desde un entorno que tenga instalado el paquete.
+### Linux / macOS (Bash / Zsh)
+```bash
+git clone <URL-DEL-REPOSITORIO>
+cd modeloSeguridad
 
-## Entregables del laboratorio
+python3 -m venv .venv
+./.venv/bin/python -m pip install --upgrade pip
+./.venv/bin/python -m pip install -e .
+```
 
-| Propósito | Entregable |
+---
+
+## Cómo usar el modelo sobre tus propios proyectos
+
+Sustituye `<RUTA_PROYECTO>` por cualquier carpeta o repositorio local de tu computadora y `<CARPETA_SALIDA>` por una ruta nueva donde quieras guardar `analisis.html` y `analisis.json`.
+
+### Windows (PowerShell)
+```powershell
+.\.venv\Scripts\modelo-seguridad scan "<RUTA_PROYECTO>" --standards owasp2025,api2023 --format json,html --output "<CARPETA_SALIDA>"
+```
+
+### Linux / macOS
+```bash
+./.venv/bin/modelo-seguridad scan "<RUTA_PROYECTO>" --standards owasp2025,api2023 --format json,html --output "<CARPETA_SALIDA>"
+```
+
+### Alternativa universal sin activar el binario CLI
+```bash
+python -m modelo_seguridad scan "<RUTA_PROYECTO>" --output "<CARPETA_SALIDA>"
+```
+
+> **Notas prácticas:**
+> * El directorio `--output` debe estar separado de la raíz del proyecto analizado y no sobrescribe reportes existentes (usa un nombre nuevo por corrida, ej. `reportes/mi-repo-v1`).
+> * Al finalizar, abre `<CARPETA_SALIDA>/analisis.html` en cualquier navegador para filtrar por microservicio, severidad o categoría OWASP, o inspecciona `<CARPETA_SALIDA>/analisis.json` para integración automatizada.
+
+### Ejemplo rápido con el benchmark incluido
+```powershell
+.\.venv\Scripts\modelo-seguridad scan .\demostracion\proyecto-realista-vuln --output reportes\demo-v2
+```
+
+---
+
+## Reproducir entrenamiento SEMMA y pruebas
+
+Para regenerar el corpus, comparar algoritmos (`regresion_logistica`, `svm_lineal`, `random_forest`, `extra_trees`), calibrar umbrales por patrón y ejecutar pruebas:
+
+```bash
+pip install -r investigacion/requirements.txt
+
+# 1. Regenerar el corpus etiquetado (data/semma/dataset.csv)
+python -m investigacion.corpus_v2
+
+# 2. Entrenar, seleccionar el mejor modelo y actualizar modelo.json + evidencias/evaluacion.json
+python -m investigacion.experimento
+
+# 3. (Opcional) Regenerar los 5 notebooks SEMMA con salidas ejecutadas
+python -m investigacion.notebooks
+
+# 4. Ejecutar las pruebas unitarias y de regresión
+python -m unittest -v test_modelo.py
+```
+
+---
+
+## Estructura del repositorio
+
+| Ruta | Contenido |
 | --- | --- |
-| Datos | [Dataset etiquetado](data/semma/dataset.csv), [fuentes y diccionario](data/semma/README.md), [correspondencias CWE–OWASP](data/semma/cwe_owasp.csv) |
-| Metodología | [Cinco notebooks SEMMA con salidas](notebooks/) |
-| Código reproducible | [Muestreo y experimento](investigacion/) |
-| Inferencia | [Paquete SEMMA y modelo serializado](modelo_seguridad/semma/) |
-| Evaluación | [Resultados y errores](evidencias/evaluacion.json), [matriz de características](evidencias/matriz-caracteristicas.csv) |
-| Demostración | [Proyectos reservados y anotaciones](demostracion/), [informes de evaluación](evidencias/) |
-| Informe | [Informe técnico y trazabilidad de la consigna](docs/Informe_tecnico.md) |
+| `modelo_seguridad/semma/` | Motor de inferencia portable (`model.py`), parser AST/bloques (`parser.py`), extractor híbrido (`features.py`), escáner (`scanner.py`), catálogo OWASP (`catalog.py`), reportes (`reports.py`), CLI (`cli.py`) y artefacto serializado (`modelo.json`). |
+| `data/semma/` | Corpus etiquetado (`dataset.csv`), diccionario de datos (`README.md`) y mapa CWE–OWASP (`cwe_owasp.csv`). |
+| `investigacion/` | Generador políglota (`corpus_v2.py`, `corpus_packs.py`), normalizador (`corpus.py`), entrenamiento y evaluación (`experimento.py`) y generador de notebooks (`notebooks.py`). |
+| `notebooks/` | Notebooks de las 5 fases SEMMA (`01_Sample` a `05_Assess`). |
+| `demostracion/` | Proyectos reservados y benchmark políglota realista (`proyecto-realista-vuln`) para validación independiente. |
+| `evidencias/` | Métricas de evaluación (`evaluacion.json`), muestra de matriz TF-IDF (`matriz-caracteristicas.csv`) e informes de referencia. |
+| `test_modelo.py` | Pruebas unitarias, de contrato CLI y de regresión políglota. |
 
-Para reproducir el entrenamiento, usa un entorno de investigación con las dependencias declaradas. Ejecuta desde la raíz de este repositorio.
+---
 
-```powershell
-py -3.14 -m pip install -r investigacion/requirements.txt
-py -3.14 -m investigacion.experimento
-py -3.14 -m investigacion.notebooks
-.\.venv\Scripts\python.exe -B -m unittest -v
+## Comparación opcional con Microsoft HVE Core (`--hve`)
+
+Si deseas contrastar los hallazgos web (`OWASP Top 10:2025`) del modelo local con la revisión estática opcional de [Microsoft HVE Core](https://github.com/microsoft/hve-core/tree/5e9d0dbb195cdbf4390c1d2d879756145f547d64/.github/skills/security/owasp-top-10) mediante GitHub Copilot CLI (requiere `copilot login`):
+
+```bash
+python -m modelo_seguridad scan "<RUTA_PROYECTO>" --hve --output "<CARPETA_SALIDA>"
 ```
 
-El entrenamiento lee el CSV entregado. `investigacion.muestreo` reproduce también su ensamblado cuando se dispone de las fuentes locales originales. Para actualizar el artefacto de una CLI ya instalada después de reentrenar, vuelve a instalar el paquete.
+* `--hve` es **completamente opcional** y excluye archivos de credenciales y líneas con secretos evidentes antes de enviar lotes a Copilot. Para análisis 100 % local y confidencial, ejecuta `scan` **sin** `--hve`.
 
-## Alcance del análisis
+---
 
-El catálogo incluye las 20 categorías de OWASP Web 2025 y API 2023. Los avisos de los cinco patrones de la demostración llevan la marca roja **Consigna** y también se pueden filtrar. El resto de patrones amplía la detección. Cada patrón cubre formulaciones concretas y requiere verificación. Las métricas por categoría y por proyecto están en `evidencias/evaluacion.json`.
-La instalación de la CLI usa la biblioteca estándar de Python. Las dependencias de entrenamiento están en `investigacion/requirements.txt`.
+## Seguridad e higiene del repositorio
 
-
-## Comparación automática con Microsoft HVE Core
-
-Añade `--hve` al escaneo para ejecutar la revisión estática con GitHub Copilot y las referencias defensivas de [OWASP Web 2025 de HVE Core](https://github.com/microsoft/hve-core/tree/5e9d0dbb195cdbf4390c1d2d879756145f547d64/.github/skills/security/owasp-top-10). La CLI usa los archivos de la misma instantánea que analizó el modelo supervisado. La revisión usa una cuenta de GitHub Copilot autenticada. Para configurar el equipo por primera vez, [instala Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli) y ejecuta `copilot login`.
-
-Desde este repositorio en CMD, sustituye la ruta por la del proyecto.
-
-```cmd
-py -3.14 -m modelo_seguridad scan "C:\ruta\de\tu-proyecto" --hve --output "reportes\mi-proyecto"
-```
-
-Abre `analisis.html` y entra a **Comparación con HVE Core**. El informe muestra coincidencias y discrepancias por archivo, línea y categoría web dentro del alcance compartido. En el JSON, `revision_hve` registra el estado, la revisión de la skill y el alcance. `comparacion_skill` contiene los resultados comparados cuando Copilot entregó una respuesta válida.
-
-`--hve` envía a Copilot texto de los archivos elegibles. Úsalo con repositorios cuyo código puedas compartir con ese servicio. La revisión excluye nombres comunes de archivos de credenciales y oculta líneas con patrones evidentes de secretos. El reporte registra exclusiones por tamaño, alcance o errores. Un fallo de Copilot conserva los resultados del modelo y marca la segunda revisión como no disponible. Para el flujo académico local, ejecuta `scan` sin `--hve`.
-
-El modo `--comparar-skill REVISION.json` permite abrir revisiones previas, como la revisión documental entregada en la maqueta. El flujo `--hve` obtiene una respuesta nueva en cada ejecución.
+El archivo `.gitignore` bloquea explícitamente entornos virtuales (`.venv/`), reportes locales (`/reportes/`), herramientas auxiliares (`/codex-skills-starter/`), variables de entorno (`.env`, `.env.*`), llaves/certificados (`*.pem`, `*.key`, `*.crt`, `*.p12`, `*.pfx`) y bases de datos locales (`*.sqlite`, `*.db`). Nunca subas secretos reales ni archivos `.env` al repositorio.

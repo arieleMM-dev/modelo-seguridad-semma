@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-TW5vOLms0MSLDlkZhaCHGF4hKI1e6S4vXOJvzfOy8tk='; base-uri 'none'; form-action 'none'">
+<title>proyecto-realista-vuln · Modelo Seguridad</title><style>
+:root {
+  color-scheme: dark;
+  --bg: #15161c; --panel: #1f212a; --deep: #181a21; --hover: #2b2e3a;
+  --line: #393d4a; --text: #f3f1f5; --muted: #b3b6c4;
+  --accent: #efaa90; --gold: #e7cc8d; --teal: #8ad1c0; --blue: #aabde2;
+  --mono: Consolas, "Cascadia Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+a { color: var(--blue); text-underline-offset: .2em; }
+a:hover { color: var(--text); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1, h2, h3, strong, code { overflow-wrap: anywhere; }
+h1 { font-size: clamp(1.85rem, 4vw, 2.7rem); letter-spacing: -.035em; line-height: 1.12; }
+h2 { font-size: 1.25rem; letter-spacing: -.015em; }
+h3 { font-size: .94rem; }
+main { min-width: 0; }
+.masthead {
+  min-height: 56px; padding: 10px 22px; background: var(--deep); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.wordmark { display: flex; gap: 10px; align-items: center; color: var(--text); font-weight: 700; text-decoration: none; }
+.wordmark::before { content: ""; width: 13px; height: 13px; background: var(--accent); border-radius: 2px; transform: rotate(45deg); }
+.masthead .muted { font-size: .85rem; }
+.layout { display: grid; grid-template-columns: 228px minmax(0, 1fr); max-width: 1540px; margin: auto; }
+aside { background: var(--deep); border-right: 1px solid var(--line); min-width: 0; }
+.side { position: sticky; top: 0; padding: 20px 14px; }
+.side nav { display: grid; gap: 3px; }
+.side nav a, .service-button { display: flex; align-items: center; min-height: 44px; padding: 8px 10px; border-radius: 5px; }
+.side nav a { text-decoration: none; color: var(--muted); }
+.side nav a:hover, .service-button:hover { color: var(--text); background: var(--hover); }
+.side h2 { color: var(--muted); font-size: .8rem; margin: 19px 10px 5px; }
+.side hr { border: 0; border-top: 1px solid var(--line); margin: 16px 10px; }
+.service-button {
+  background: transparent; color: var(--text); font: inherit; border: 0; width: 100%; text-align: left;
+  justify-content: space-between; gap: 6px; overflow-wrap: anywhere; cursor: pointer;
+}
+.service-button[aria-pressed="true"] { background: #393039; color: #ffcab7; }
+.service-button b { font-variant-numeric: tabular-nums; color: var(--accent); }
+.side .muted { font-size: .84rem; padding: 5px 10px; }
+.workspace { padding: 22px clamp(16px, 2vw, 28px) 44px; min-width: 0; }
+section { scroll-margin-top: 14px; }
+.heading { padding: 18px 20px 0; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); }
+.heading p { margin-top: 5px; }
+.muted, small { color: var(--muted); }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 15px; border-top: 1px solid var(--line); }
+.metrics div { padding: 12px 12px 14px 0; }
+.metrics div + div { padding-left: 14px; border-left: 1px solid var(--line); }
+.metrics dt { color: var(--muted); font-size: .82rem; }
+.metrics dd { font-size: 1.75rem; line-height: 1.2; font-weight: 650; font-variant-numeric: tabular-nums; }
+.metrics .emphasis dd { color: var(--accent); }
+.overview { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 12px; margin-top: 12px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 14px 16px; min-width: 0; }
+.panel h2 { font-size: 1rem; margin-bottom: 10px; }
+.panel-note { font-size: .8rem; color: var(--muted); margin-top: 7px; }
+.chart { list-style: none; margin: 0; padding: 0; }
+.chart li { margin: 7px 0; }
+.chart .label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .83rem; }
+.chart .number { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.track { position: relative; min-width: 0; height: 5px; background: #353845; border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.bar { position: absolute; top: 0; height: 100%; background: var(--blue); }
+.bar.warm { background: var(--accent); }
+.bar.medium { background: var(--gold); }
+.bar.covered { background: var(--teal); }
+.bar.neutral { background: #a5a9bb; }
+.zero { position: absolute; left: 50%; width: 1px; height: 100%; background: var(--muted); }
+.coverage-chart li + li { margin-top: 13px; }
+.coverage-chart .label { font-weight: 600; }
+.coverage-chart small { display: block; margin-top: 3px; font-size: .78rem; }
+.section-title { margin: 24px 0 7px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; }
+.section-title p { color: var(--muted); font-size: .86rem; }
+.filters { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr)) auto; align-items: end; gap: 8px; margin: 12px 0; }
+.filters label, .inventory-filter label { display: block; color: var(--muted); font-size: .82rem; min-width: 0; }
+input, select, .filters button {
+  display: block; width: 100%; min-width: 0; min-height: 44px; margin-top: 4px; padding: 6px 9px;
+  color: var(--text); background: var(--deep); border: 1px solid #595e70; border-radius: 5px; font: inherit;
+}
+input::placeholder { color: #a3a8b7; }
+.filters button { cursor: pointer; padding-inline: 12px; }
+.filters button:hover { background: var(--hover); }
+.empty { padding: 13px 16px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
+.finding { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; margin-bottom: 7px; }
+summary { cursor: pointer; }
+.finding summary {
+  display: grid; grid-template-columns: 5.8rem minmax(0, 1fr) auto; align-items: center;
+  gap: 10px; min-height: 62px; padding: 9px 13px; list-style: none;
+}
+.finding summary::-webkit-details-marker { display: none; }
+.finding summary:hover, .finding details[open] > summary { background: var(--hover); border-radius: 5px 5px 0 0; }
+.finding details[open] > summary .arrow { transform: rotate(90deg); }
+.finding summary .arrow { display: inline-block; color: var(--muted); }
+.severity { font-size: .77rem; font-weight: 650; width: fit-content; padding: 4px 8px; border-radius: 4px; background: #353947; }
+.severity.warm { color: #ffc6b3; background: #52313a; }
+.severity.medium { color: #f2dba1; background: #423927; }
+.severity.covered { color: #acf1de; background: #244139; }
+.finding-title strong { display: block; }
+.finding-title small { display: block; margin-top: 2px; font-size: .8rem; }
+.finding-codes { display: flex; gap: 4px 10px; flex-wrap: wrap; justify-content: end; align-items: center; color: var(--blue); font-size: .78rem; max-width: 234px; }
+.lab-badge {
+  display: inline-block; border: 1px solid #a95d62; border-radius: 5px;
+  background: #3e272e; color: #ffb8b9; padding: 2px 7px; font-size: .75rem; font-weight: 650;
+}
+.finding[data-scope="consigna"] { border-inline-start-color: #a95d62; }
+.comparison-note { max-width: 75ch; margin-bottom: 10px; }
+.comparison-totals { margin: 12px 0; }
+.comparison-source { overflow-wrap: anywhere; }
+#comparacion > * + * { margin-top: 8px; }
+#comparacion details > summary { padding: 8px 0; color: var(--blue); }
+.finding .content { border-top: 1px solid var(--line); padding: 14px; }
+.finding-detail { display: grid; grid-template-columns: 1.13fr 1fr; gap: 16px; margin-top: 13px; }
+.finding-detail > div { min-width: 0; }
+.finding-detail h3 { margin-bottom: 4px; }
+.finding-detail p + h3 { margin-top: 10px; }
+.finding-id, .finding-detail p, .finding-detail .chart { font-size: .88rem; }
+code, pre { font-family: var(--mono); }
+pre { background: var(--deep); border: 1px solid var(--line); border-radius: 5px; padding: 12px; margin: 5px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.compact-track { margin: 6px 0 3px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .87rem; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+th { color: var(--muted); font-weight: 600; background: var(--deep); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--hover); }
+.inventory-filter { max-width: 350px; margin-bottom: 8px; }
+.inventory-filter input { margin-bottom: 5px; }
+footer { margin-top: 22px; font-size: .8rem; color: var(--muted); }
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 185px minmax(0, 1fr); }
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .finding-codes { max-width: 160px; }
+}
+@media (max-width: 830px) {
+  .layout { display: block; } aside { border: 0; border-bottom: 1px solid var(--line); }
+  .side { position: static; padding: 5px 16px; }
+  .side nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  .service-nav { display: none; }
+}
+@media (max-width: 610px) {
+  .overview, .finding-detail { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .metrics div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .metrics div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters label:first-child { grid-column: 1/-1; }
+  .finding summary { grid-template-columns: auto minmax(0, 1fr); }
+  .finding-title { grid-column: 2; } .finding-codes { grid-column: 2; justify-content: start; max-width: none; }
+  .severity { align-self: start; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --panel: #fff; --deep: #fff; --line: #b9bdc6; --text: #161821; --muted: #424854; --accent: #852f19; --blue: #204d89; }
+  aside, .filters, .inventory-filter { display: none; }
+  .layout { display: block; } .workspace { padding: 0; } .finding { break-inside: avoid; }
+}
+</style></head>
+<body><header class="masthead"><a class="wordmark" href="#resumen">Modelo Seguridad</a>
+<span class="muted">Regresión logística · OWASP Web 2025 · OWASP API 2023</span></header>
+<div class="layout"><aside><div class="side">
+<nav aria-label="Secciones del informe">
+<a href="#resumen">Resumen</a><a href="#hallazgos">Hallazgos</a>
+<a href="#comparacion">Comparación con HVE Core</a>
+<a href="#servicios">Microservicios</a><a href="#categorias">Catálogo OWASP</a><a href="#archivos">Inventario</a>
+</nav>
+<div class="service-nav"><hr><h2>Filtrar por servicio</h2><button class="service-button" type="button" hidden data-service-filter="" aria-pressed="false"><span>Todos los avisos</span><b>35</b></button><button class="service-button" type="button" hidden data-service-filter="auth-service" aria-pressed="false"><span>auth-service</span><b>10</b></button><button class="service-button" type="button" hidden data-service-filter="billing-service" aria-pressed="false"><span>billing-service</span><b>5</b></button><button class="service-button" type="button" hidden data-service-filter="files-service" aria-pressed="false"><span>files-service</span><b>9</b></button><button class="service-button" type="button" hidden data-service-filter="orders-service" aria-pressed="false"><span>orders-service</span><b>6</b></button><button class="service-button" type="button" hidden data-service-filter="proxy-service" aria-pressed="false"><span>proxy-service</span><b>4</b></button><button class="service-button" type="button" hidden data-service-filter="raíz" aria-pressed="false"><span>raíz</span><b>1</b></button></div>
+</div></aside>
+<main class="workspace">
+<section id="resumen" class="heading"><h1>proyecto-realista-vuln</h1>
+<p class="muted">Informe de seguridad estática · 31 patrones entrenados · 0 archivos omitidos</p>
+<dl class="metrics"><div class=""><dt>Microservicios</dt><dd>5</dd></div><div class=""><dt>Archivos analizados</dt><dd>8</dd></div><div class="emphasis"><dt>Avisos del análisis</dt><dd>35</dd></div><div class=""><dt>Pendientes de revisión</dt><dd>0</dd></div></dl></section>
+<div class="overview">
+<section class="panel"><h2>Avisos por severidad</h2><ul class="chart"><li><div class="label"><span>Critica</span><strong class="number">7</strong></div><div class="track" aria-hidden="true"><span class="bar warm" style="left:0%;width:35%"></span></div></li><li><div class="label"><span>Alta</span><strong class="number">20</strong></div><div class="track" aria-hidden="true"><span class="bar warm" style="left:0%;width:100%"></span></div></li><li><div class="label"><span>Media</span><strong class="number">8</strong></div><div class="track" aria-hidden="true"><span class="bar medium" style="left:0%;width:40%"></span></div></li><li><div class="label"><span>Baja</span><strong class="number">0</strong></div><div class="track" aria-hidden="true"><span class="bar covered" style="left:0%;width:0%"></span></div></li></ul>
+<p class="panel-note">Severidad estimada por impacto.</p></section>
+<section class="panel"><h2>Categorías con patrones entrenados</h2>
+<ul class="chart coverage-chart"><li><div class="label"><span>OWASP web</span><span class="number">10 / 10</span></div><div class="track" aria-hidden="true"><span class="bar covered" style="left:0%;width:100%"></span></div><small>10 categorías con avisos en este análisis</small></li><li><div class="label"><span>OWASP API</span><span class="number">10 / 10</span></div><div class="track" aria-hidden="true"><span class="bar covered" style="left:0%;width:100%"></span></div><small>8 categorías con avisos en este análisis</small></li></ul>
+<p class="panel-note">Cada categoría incluye ejemplos de patrones específicos.</p></section>
+<section class="panel"><h2>Archivos por tipo</h2><ul class="chart"><li><div class="label"><span>Código fuente</span><strong class="number">5</strong></div><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:100%"></span></div></li><li><div class="label"><span>Contenedores</span><strong class="number">3</strong></div><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:60%"></span></div></li></ul></section>
+</div>
+<section id="hallazgos" tabindex="-1"><div class="section-title"><h2>Hallazgos</h2>
+<p id="finding-count" aria-live="polite">35 avisos</p></div>
+<p class="muted comparison-note"><span class="lab-badge">Consigna</span> identifica los patrones elegidos para demostrar el alcance mínimo del laboratorio.</p>
+<form class="filters" hidden><label>Buscar avisos<input name="q" type="search" placeholder="Archivo, evidencia o descripción"></label><label>Microservicio<select name="service"><option value="">Todos</option><option value="auth-service">auth-service</option><option value="billing-service">billing-service</option><option value="files-service">files-service</option><option value="orders-service">orders-service</option><option value="proxy-service">proxy-service</option><option value="raíz">raíz</option></select></label><label>Estado<select name="state"><option value="">Todos</option><option value="requiere_verificacion">Requiere verificación</option></select></label><label>Severidad<select name="severity"><option value="">Todos</option><option value="alta">Alta</option><option value="critica">Critica</option><option value="media">Media</option></select></label><label>Categoría OWASP<select name="category"><option value="">Todos</option><option value="A01:2025">A01:2025</option><option value="A02:2025">A02:2025</option><option value="A03:2025">A03:2025</option><option value="A04:2025">A04:2025</option><option value="A05:2025">A05:2025</option><option value="A06:2025">A06:2025</option><option value="A07:2025">A07:2025</option><option value="A08:2025">A08:2025</option><option value="A09:2025">A09:2025</option><option value="A10:2025">A10:2025</option><option value="API10:2023">API10:2023</option><option value="API1:2023">API1:2023</option><option value="API2:2023">API2:2023</option><option value="API3:2023">API3:2023</option><option value="API4:2023">API4:2023</option><option value="API5:2023">API5:2023</option><option value="API7:2023">API7:2023</option><option value="API8:2023">API8:2023</option></select></label><label>Alcance<select name="scope"><option value="">Todos</option><option value="consigna">Consigna</option><option value="ampliacion">Ampliación</option></select></label><button type="reset">Limpiar</button></form><p class="empty" id="no-match" hidden>Ningún aviso coincide con los filtros.</p>
+<article class="finding" id="VM-4415bd23de83" data-service="raíz"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A02:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Contenedor o despliegue configurado con privilegios excesivos o usuario root.</strong>
+<small>raíz · <code>docker-compose.yml:4</code></small></span>
+<span class="finding-codes"><span>A02:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-4415bd23de83</code> · YAML ·
+Requiere verificación · CWE-250</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>privileged: true</code></pre>
+<h3>Remediación</h3><p>Ejecutar con usuario no privilegiado (USER appuser), desactivar privileged y limitar capacidades del kernel.</p>
+<h3>Severidad estimada</h3><p>Si el servicio resulta comprometido, el atacante obtiene privilegios elevados o facilita el escape del contenedor.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">91,46 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:91.46%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Contenedor con privilegios elevados o usuario root.</span><span class="number">+58,38 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:29.192%"></span></div></li><li><div class="label"><span>«privilege» aparece justo antes de «activado (true)».</span><span class="number">+12,94 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:6.47%"></span></div></li><li><div class="label"><span>«privilege» y «activado (true)» aparecen en el mismo fragmento.</span><span class="number">+12,94 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:6.47%"></span></div></li><li><div class="label"><span>Aparece el término «services».</span><span class="number">+10,33 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:5.166%"></span></div></li><li><div class="label"><span>Aparece el término «privilege».</span><span class="number">+7,55 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.773%"></span></div></li><li><div class="label"><span>Aparece el término «activado (true)».</span><span class="number">+1,24 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.62%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:docker/privileged_or_root</code> · +58,38 pts</li><li><code>b:privilege/true</code> · +12,94 pts</li><li><code>c:privilege/true</code> · +12,94 pts</li><li><code>w:services</code> · +10,33 pts</li><li><code>w:privilege</code> · +7,55 pts</li><li><code>w:true</code> · +1,24 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-5f640c87cf2f" data-service="auth-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A03:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Dependencias sin verificación de procedencia.</strong>
+<small>auth-service · <code>auth-service/Dockerfile:1</code></small></span>
+<span class="finding-codes"><span>A03:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-5f640c87cf2f</code> · Dockerfile ·
+Requiere verificación · Sin CWE asignado</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>FROM python:latest</code></pre>
+<h3>Remediación</h3><p>Exigir procedencia verificable, fijar dependencias y comprobar firma o digest en el pipeline.</p>
+<h3>Severidad estimada</h3><p>Un artefacto no aprobado puede llegar a la compilación o al despliegue.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,69 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.69%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Dependencia o imagen sin versión fijada o sin procedencia.</span><span class="number">+32,72 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:16.3595%"></span></div></li><li><div class="label"><span>Aparece el término «latest».</span><span class="number">+3,52 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.7585%"></span></div></li><li><div class="label"><span>«python» aparece justo antes de «latest».</span><span class="number">+0,61 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.3075%"></span></div></li><li><div class="label"><span>«from» aparece justo antes de «python».</span><span class="number">+0,30 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.1495%"></span></div></li><li><div class="label"><span>Aparece el término «python».</span><span class="number">+0,30 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.1495%"></span></div></li><li><div class="label"><span>Aparece el término «from».</span><span class="number">+0,07 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.033%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:sc/unpinned_or_no_provenance</code> · +32,72 pts</li><li><code>w:latest</code> · +3,52 pts</li><li><code>b:python/latest</code> · +0,61 pts</li><li><code>b:from/python</code> · +0,30 pts</li><li><code>w:python</code> · +0,30 pts</li><li><code>w:from</code> · +0,07 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-a4a20e018b7c" data-service="auth-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A02:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Contenedor o despliegue configurado con privilegios excesivos o usuario root.</strong>
+<small>auth-service · <code>auth-service/Dockerfile:4</code></small></span>
+<span class="finding-codes"><span>A02:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-a4a20e018b7c</code> · Dockerfile ·
+Requiere verificación · CWE-250</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>USER root</code></pre>
+<h3>Remediación</h3><p>Ejecutar con usuario no privilegiado (USER appuser), desactivar privileged y limitar capacidades del kernel.</p>
+<h3>Severidad estimada</h3><p>Si el servicio resulta comprometido, el atacante obtiene privilegios elevados o facilita el escape del contenedor.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,85 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.85%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Contenedor con privilegios elevados o usuario root.</span><span class="number">+28,70 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:14.348%"></span></div></li><li><div class="label"><span>«user» aparece justo antes de «root».</span><span class="number">+3,13 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.567%"></span></div></li><li><div class="label"><span>Aparece el término «root».</span><span class="number">+1,10 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.5515%"></span></div></li><li><div class="label"><span>Aparece el término «user».</span><span class="number">+0,06 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.031%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:docker/privileged_or_root</code> · +28,70 pts</li><li><code>b:user/root</code> · +3,13 pts</li><li><code>w:root</code> · +1,10 pts</li><li><code>w:user</code> · +0,06 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-32dda681c999" data-service="auth-service"
+ data-state="requiere_verificacion" data-severity="critica" data-codes="A04:2025 API2:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Critica</span>
+<span class="finding-title"><strong>Credencial, clave secreta o token codificado directamente en el código fuente.</strong>
+<small>auth-service · <code>auth-service/main.py:12</code></small></span>
+<span class="finding-codes"><span>A04:2025</span><span>API2:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-32dda681c999</code> · Python ·
+Requiere verificación · CWE-798</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>JWT_SECRET = &lt;literal omitido&gt;</code></pre>
+<h3>Remediación</h3><p>Mover secretos a variables de entorno o un gestor de secretos (Vault, KMS, GitHub Secrets) y rotar las claves expuestas.</p>
+<h3>Severidad estimada</h3><p>Cualquier persona con acceso al repositorio puede comprometer autenticación, firmas o servicios externos.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,72 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.72%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Asignación literal de clave o contraseña con entropía significativa.</span><span class="number">+0,39 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.197%"></span></div></li><li><div class="label"><span>«key» aparece justo antes de «un número distinto de cero».</span><span class="number">+0,30 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.1515%"></span></div></li><li><div class="label"><span>«key» y «un número distinto de cero» aparecen en el mismo fragmento.</span><span class="number">+0,27 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.1365%"></span></div></li><li><div class="label"><span>«un número distinto de cero» aparece justo antes de «t».</span><span class="number">+0,25 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.123%"></span></div></li><li><div class="label"><span>Aparece el término «t».</span><span class="number">+0,25 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.123%"></span></div></li><li><div class="label"><span>Aparece el término «key».</span><span class="number">+0,22 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.11%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:secret/hardcoded_literal</code> · +0,39 pts</li><li><code>b:key/number</code> · +0,30 pts</li><li><code>c:key/number</code> · +0,27 pts</li><li><code>b:number/t</code> · +0,25 pts</li><li><code>w:t</code> · +0,25 pts</li><li><code>w:key</code> · +0,22 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-196b60ec93e5" data-service="auth-service"
+ data-state="requiere_verificacion" data-severity="media" data-codes="A02:2025 API8:2023" data-scope="consigna">
+<details>
+<summary><span class="severity medium">Media</span>
+<span class="finding-title"><strong>Posible modo de depuración o diagnóstico detallado habilitado.</strong>
+<small>auth-service · <code>auth-service/main.py:15</code></small></span>
+<span class="finding-codes"><span class="lab-badge">Consigna</span><span>A02:2025</span><span>API8:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-196b60ec93e5</code> · Python ·
+Requiere verificación · CWE-489</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>app = FastAPI(title=&lt;literal omitido&gt;, debug=True)</code></pre>
+<h3>Remediación</h3><p>Desactivar la depuración en despliegues y enviar diagnósticos detallados a registros internos con control de acceso.</p>
+<h3>Severidad estimada</h3><p>En un entorno expuesto, el diagnóstico puede revelar detalles internos.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,60 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.6%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Modo depuración o sincronización insegura habilitado.</span><span class="number">+2,81 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.4045%"></span></div></li><li><div class="label"><span>Una opción que incluye «depuración» tiene el valor «activado (true)».</span><span class="number">+1,73 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.8635%"></span></div></li><li><div class="label"><span>«depuración» y «activado (true)» aparecen en el mismo fragmento.</span><span class="number">+1,73 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.8635%"></span></div></li><li><div class="label"><span>«depuración» aparece justo antes de «activado (true)».</span><span class="number">+1,09 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.547%"></span></div></li><li><div class="label"><span>Aparece el término «depuración».</span><span class="number">+0,79 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.3955%"></span></div></li><li><div class="label"><span>Aparece el término «activado (true)».</span><span class="number">+0,32 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.16%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:debug/enabled</code> · +2,81 pts</li><li><code>a:debug=true</code> · +1,73 pts</li><li><code>c:debug/true</code> · +1,73 pts</li><li><code>b:debug/true</code> · +1,09 pts</li><li><code>w:debug</code> · +0,79 pts</li><li><code>w:true</code> · +0,32 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-925b13f67ec6" data-service="auth-service"
+ data-state="requiere_verificacion" data-severity="media" data-codes="A02:2025 API8:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity medium">Media</span>
+<span class="finding-title"><strong>Configuración CORS excesivamente permisiva (comodín &#x27;*&#x27; o reflexión sin lista blanca).</strong>
+<small>auth-service · <code>auth-service/main.py:16</code></small></span>
+<span class="finding-codes"><span>A02:2025</span><span>API8:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-925b13f67ec6</code> · Python ·
+Requiere verificación · CWE-942</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>app.add_middleware(CORSMiddleware, allow_origins=[&lt;literal omitido&gt;], allow_credentials=True)</code></pre>
+<h3>Remediación</h3><p>Restringir Access-Control-Allow-Origin a dominios explícitos de confianza y nunca combinar &#x27;*&#x27; con credenciales.</p>
+<h3>Severidad estimada</h3><p>Sitios externos podrían realizar solicitudes no autorizadas hacia la API del microservicio.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">88,42 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:88.42%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Política CORS permisiva con comodín &#x27;*&#x27;.</span><span class="number">+44,18 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:22.0905%"></span></div></li><li><div class="label"><span>Aparece el término «origins».</span><span class="number">+13,99 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:6.9965%"></span></div></li><li><div class="label"><span>Aparece el término «cors».</span><span class="number">+13,59 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:6.797%"></span></div></li><li><div class="label"><span>Aparece el término «allow».</span><span class="number">+7,62 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.812%"></span></div></li><li><div class="label"><span>«credentials» aparece justo antes de «activado (true)».</span><span class="number">+7,22 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.6125%"></span></div></li><li><div class="label"><span>Aparece el término «credentials».</span><span class="number">+7,15 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.574%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:cors/wildcard</code> · +44,18 pts</li><li><code>w:origins</code> · +13,99 pts</li><li><code>w:cors</code> · +13,59 pts</li><li><code>w:allow</code> · +7,62 pts</li><li><code>b:credentials/true</code> · +7,22 pts</li><li><code>w:credentials</code> · +7,15 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-9f7401ea566a" data-service="auth-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A04:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Uso de algoritmo criptográfico débil, obsoleto o generador pseudoaleatorio inseguro.</strong>
+<small>auth-service · <code>auth-service/main.py:25</code></small></span>
+<span class="finding-codes"><span>A04:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-9f7401ea566a</code> · Python ·
+Requiere verificación · CWE-327</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>[Evidencia redactada por posible secreto. Consultar el archivo y la línea indicados.]</code></pre>
+<h3>Remediación</h3><p>Usar Argon2id/bcrypt/scrypt para contraseñas, SHA-256/SHA-3, AES-GCM y CSPRNG (secrets, crypto.randomBytes, SecureRandom).</p>
+<h3>Severidad estimada</h3><p>Permite colisiones, descifrado por fuerza bruta o predicción de tokens y contraseñas.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,25 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.25%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Uso de función hash obsoleta (MD5 o SHA-1).</span><span class="number">+8,37 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.1825%"></span></div></li><li><div class="label"><span>«md» aparece justo antes de «un número distinto de cero».</span><span class="number">+1,82 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.9095%"></span></div></li><li><div class="label"><span>Aparece el término «md».</span><span class="number">+1,78 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.8925%"></span></div></li><li><div class="label"><span>«password» y «un número distinto de cero» aparecen en el mismo fragmento.</span><span class="number">+0,66 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.328%"></span></div></li><li><div class="label"><span>Aparece el término «password».</span><span class="number">+0,65 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.325%"></span></div></li><li><div class="label"><span>«encode» aparece justo antes de «hexdigest».</span><span class="number">+0,62 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.31%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:crypto/weak_hash</code> · +8,37 pts</li><li><code>b:md/number</code> · +1,82 pts</li><li><code>w:md</code> · +1,78 pts</li><li><code>c:password/number</code> · +0,66 pts</li><li><code>w:password</code> · +0,65 pts</li><li><code>b:encode/hexdigest</code> · +0,62 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-5a94007201a3" data-service="auth-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A07:2025 API2:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Firma JWT posiblemente omitida.</strong>
+<small>auth-service · <code>auth-service/main.py:29</code></small></span>
+<span class="finding-codes"><span>A07:2025</span><span>API2:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-5a94007201a3</code> · Python ·
+Requiere verificación · CWE-347</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>return jwt.decode(token, options={&quot;verify_signature&quot;: False})</code></pre>
+<h3>Remediación</h3><p>Verificar firma, algoritmo esperado, emisor y audiencia antes de aceptar un JWT.</p>
+<h3>Severidad estimada</h3><p>Un token sin firma verificada carece de garantía de autenticidad.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,06 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.06%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Decodificación de JWT sin verificación de firma o con algoritmo &#x27;none&#x27;.</span><span class="number">+5,01 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.505%"></span></div></li><li><div class="label"><span>«jwt» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+1,14 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.572%"></span></div></li><li><div class="label"><span>«jwt» aparece justo antes de «decode».</span><span class="number">+0,81 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.4075%"></span></div></li><li><div class="label"><span>Aparece el término «jwt».</span><span class="number">+0,76 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.3785%"></span></div></li><li><div class="label"><span>«jwt» y «comprobar» aparecen en el mismo fragmento.</span><span class="number">+0,73 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.3655%"></span></div></li><li><div class="label"><span>«signature» aparece justo antes de «desactivado (false)».</span><span class="number">+0,66 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.329%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:jwt/no_verify</code> · +5,01 pts</li><li><code>c:jwt/false</code> · +1,14 pts</li><li><code>b:jwt/decode</code> · +0,81 pts</li><li><code>w:jwt</code> · +0,76 pts</li><li><code>c:jwt/verify</code> · +0,73 pts</li><li><code>b:signature/false</code> · +0,66 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-c8fb1ff54dd7" data-service="auth-service"
+ data-state="requiere_verificacion" data-severity="critica" data-codes="A08:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Critica</span>
+<span class="finding-title"><strong>Deserialización insegura de datos potencialmente no confiables.</strong>
+<small>auth-service · <code>auth-service/main.py:33</code></small></span>
+<span class="finding-codes"><span>A08:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-c8fb1ff54dd7</code> · Python ·
+Requiere verificación · CWE-502</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>return pickle.loads(raw_bytes)</code></pre>
+<h3>Remediación</h3><p>Usar formatos seguros como JSON o yaml.safe_load; evitar pickle, marshal, ObjectInputStream o unserialize sobre datos externos.</p>
+<h3>Severidad estimada</h3><p>Puede conducir a ejecución remota de código o alteración crítica del estado interno.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">97,55 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:97.55%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Deserialización insegura (pickle/yaml.load/ObjectInputStream/unserialize).</span><span class="number">+76,39 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:38.1975%"></span></div></li><li><div class="label"><span>Aparece el término «pickle».</span><span class="number">+7,42 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.712%"></span></div></li><li><div class="label"><span>«pickle» aparece justo antes de «loads».</span><span class="number">+3,61 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.804%"></span></div></li><li><div class="label"><span>Aparece el término «loads».</span><span class="number">+2,56 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.282%"></span></div></li><li><div class="label"><span>Aparece el término «raw».</span><span class="number">+1,28 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.638%"></span></div></li><li><div class="label"><span>Aparece el término «return».</span><span class="number">-0,30 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar covered" style="left:49.848%;width:0.152%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:deser/unsafe_loader</code> · +76,39 pts</li><li><code>w:pickle</code> · +7,42 pts</li><li><code>b:pickle/loads</code> · +3,61 pts</li><li><code>w:loads</code> · +2,56 pts</li><li><code>w:raw</code> · +1,28 pts</li><li><code>w:return</code> · -0,30 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-4cb4a223354a" data-service="auth-service"
+ data-state="requiere_verificacion" data-severity="media" data-codes="A09:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity medium">Media</span>
+<span class="finding-title"><strong>Registro de sucesos de seguridad deshabilitado.</strong>
+<small>auth-service · <code>auth-service/main.py:38</code></small></span>
+<span class="finding-codes"><span>A09:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-4cb4a223354a</code> · Python ·
+Requiere verificación · CWE-778</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>[Evidencia redactada por posible secreto. Consultar el archivo y la línea indicados.]</code></pre>
+<h3>Remediación</h3><p>Registrar acciones sensibles y rechazos de autorización. Proteger los registros y vincularlos a alertas.</p>
+<h3>Severidad estimada</h3><p>Las acciones sensibles pueden quedar sin trazabilidad ni señal para alertas.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">78,48 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:78.48%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Auditoría deshabilitada o registro de credenciales/tokens en logs.</span><span class="number">+49,31 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:24.653%"></span></div></li><li><div class="label"><span>Aparece el término «logger».</span><span class="number">+20,69 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:10.3445%"></span></div></li><li><div class="label"><span>«logger» aparece justo antes de «info».</span><span class="number">+20,16 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:10.082%"></span></div></li><li><div class="label"><span>Aparece el término «info».</span><span class="number">+20,12 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:10.0595%"></span></div></li><li><div class="label"><span>Aparece el término «failed».</span><span class="number">+12,59 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:6.297%"></span></div></li><li><div class="label"><span>«password» aparece justo antes de «password».</span><span class="number">+4,97 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.485%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:log/disabled_or_secret_leak</code> · +49,31 pts</li><li><code>w:logger</code> · +20,69 pts</li><li><code>b:logger/info</code> · +20,16 pts</li><li><code>w:info</code> · +20,12 pts</li><li><code>w:failed</code> · +12,59 pts</li><li><code>b:password/password</code> · +4,97 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-5095f81b582c" data-service="auth-service"
+ data-state="requiere_verificacion" data-severity="media" data-codes="A10:2025 API8:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity medium">Media</span>
+<span class="finding-title"><strong>Exposición de trazas de error, excepciones internas o detalles de BD en respuestas HTTP.</strong>
+<small>auth-service · <code>auth-service/main.py:42</code></small></span>
+<span class="finding-codes"><span>A10:2025</span><span>API8:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-5095f81b582c</code> · Python ·
+Requiere verificación · CWE-209</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>return JSONResponse({&lt;literal omitido&gt;: traceback.format_exc()}, status_code=500)</code></pre>
+<h3>Remediación</h3><p>Devolver mensajes genéricos y códigos HTTP controlados al cliente; registrar la traza completa solo en logs internos seguros.</p>
+<h3>Severidad estimada</h3><p>Revela estructura interna, rutas, consultas SQL o versiones que facilitan ataques dirigidos.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">95,11 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:95.11%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Exposición de traza de error o excepción interna al cliente.</span><span class="number">+14,29 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:7.1445%"></span></div></li><li><div class="label"><span>Aparece el término «traceback».</span><span class="number">+6,11 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.053%"></span></div></li><li><div class="label"><span>«exc» aparece justo antes de «status».</span><span class="number">+5,08 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.5395%"></span></div></li><li><div class="label"><span>Aparece el término «response».</span><span class="number">+4,01 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.0065%"></span></div></li><li><div class="label"><span>«response» y «un número distinto de cero» aparecen en el mismo fragmento.</span><span class="number">+3,74 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.8685%"></span></div></li><li><div class="label"><span>«json» aparece justo antes de «response».</span><span class="number">+2,63 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.313%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:err/stack_leak</code> · +14,29 pts</li><li><code>w:traceback</code> · +6,11 pts</li><li><code>b:exc/status</code> · +5,08 pts</li><li><code>w:response</code> · +4,01 pts</li><li><code>c:response/number</code> · +3,74 pts</li><li><code>b:json/response</code> · +2,63 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-5cfe5dfa150a" data-service="billing-service"
+ data-state="requiere_verificacion" data-severity="media" data-codes="A02:2025 API8:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity medium">Media</span>
+<span class="finding-title"><strong>Configuración CORS excesivamente permisiva (comodín &#x27;*&#x27; o reflexión sin lista blanca).</strong>
+<small>billing-service · <code>billing-service/BillingController.java:9</code></small></span>
+<span class="finding-codes"><span>A02:2025</span><span>API8:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-5cfe5dfa150a</code> · Java ·
+Requiere verificación · CWE-942</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>@CrossOrigin(origins = &lt;literal omitido&gt;)</code></pre>
+<h3>Remediación</h3><p>Restringir Access-Control-Allow-Origin a dominios explícitos de confianza y nunca combinar &#x27;*&#x27; con credenciales.</p>
+<h3>Severidad estimada</h3><p>Sitios externos podrían realizar solicitudes no autorizadas hacia la API del microservicio.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">93,46 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:93.46%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Política CORS permisiva con comodín &#x27;*&#x27;.</span><span class="number">+71,52 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:35.758%"></span></div></li><li><div class="label"><span>Aparece el término «origins».</span><span class="number">+20,63 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:10.3165%"></span></div></li><li><div class="label"><span>Aparece el término «origin».</span><span class="number">+16,00 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:7.9995%"></span></div></li><li><div class="label"><span>«cross» aparece justo antes de «origin».</span><span class="number">+2,68 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.3385%"></span></div></li><li><div class="label"><span>«origin» aparece justo antes de «origins».</span><span class="number">+2,68 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.3385%"></span></div></li><li><div class="label"><span>Aparece el término «cross».</span><span class="number">+2,68 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.3385%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:cors/wildcard</code> · +71,52 pts</li><li><code>w:origins</code> · +20,63 pts</li><li><code>w:origin</code> · +16,00 pts</li><li><code>b:cross/origin</code> · +2,68 pts</li><li><code>b:origin/origins</code> · +2,68 pts</li><li><code>w:cross</code> · +2,68 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-5df6be84ac6f" data-service="billing-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A05:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Consultas SQL sin enlace de parámetros.</strong>
+<small>billing-service · <code>billing-service/BillingController.java:12</code></small></span>
+<span class="finding-codes"><span>A05:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-5df6be84ac6f</code> · Java ·
+Requiere verificación · CWE-89</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>return stmt.executeQuery(&lt;literal omitido&gt; + invoiceId + &lt;literal omitido&gt;);</code></pre>
+<h3>Remediación</h3><p>Pasar valores como parámetros del controlador y controlar identificadores dinámicos mediante listas permitidas.</p>
+<h3>Severidad estimada</h3><p>Si la entrada externa se incorpora a la consulta, puede alterar su estructura.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,54 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.54%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Consulta SQL construida mediante interpolación o concatenación.</span><span class="number">+4,14 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.0705%"></span></div></li><li><div class="label"><span>«select» aparece justo antes de «from».</span><span class="number">+1,75 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.874%"></span></div></li><li><div class="label"><span>Aparece el término «where».</span><span class="number">+1,10 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.55%"></span></div></li><li><div class="label"><span>«where» aparece justo antes de «id».</span><span class="number">+0,53 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.267%"></span></div></li><li><div class="label"><span>«query» aparece justo antes de «select».</span><span class="number">+0,51 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.253%"></span></div></li><li><div class="label"><span>Aparece el término «select».</span><span class="number">+0,47 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.2365%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:sql/interpolacion</code> · +4,14 pts</li><li><code>b:select/from</code> · +1,75 pts</li><li><code>w:where</code> · +1,10 pts</li><li><code>b:where/id</code> · +0,53 pts</li><li><code>b:query/select</code> · +0,51 pts</li><li><code>w:select</code> · +0,47 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-902a91bb29b0" data-service="billing-service"
+ data-state="requiere_verificacion" data-severity="critica" data-codes="A05:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Critica</span>
+<span class="finding-title"><strong>Posible inyección de comandos del sistema operativo mediante entrada dinámica o shell.</strong>
+<small>billing-service · <code>billing-service/BillingController.java:16</code></small></span>
+<span class="finding-codes"><span>A05:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-902a91bb29b0</code> · Java ·
+Requiere verificación · CWE-78</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>Runtime.getRuntime().exec(&lt;literal omitido&gt; + dir);</code></pre>
+<h3>Remediación</h3><p>Evitar shell=True o invocación de intérpretes; pasar argumentos en arreglos fijos y validar entradas contra listas permitidas.</p>
+<h3>Severidad estimada</h3><p>Un atacante podría ejecutar comandos arbitrarios en el servidor o contenedor.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">98,01 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:98.01%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Ejecución de comando del sistema con argumentos dinámicos.</span><span class="number">+34,55 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:17.273%"></span></div></li><li><div class="label"><span>Aparece el término «exec».</span><span class="number">+6,37 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.185%"></span></div></li><li><div class="label"><span>Aparece el término «c».</span><span class="number">+4,99 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.494%"></span></div></li><li><div class="label"><span>«sh» aparece justo antes de «c».</span><span class="number">+3,12 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.5575%"></span></div></li><li><div class="label"><span>Consulta SQL construida mediante interpolación o concatenación.</span><span class="number">+2,17 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.0845%"></span></div></li><li><div class="label"><span>Aparece el término «sh».</span><span class="number">+1,71 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.856%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:cmd/exec_dynamic</code> · +34,55 pts</li><li><code>w:exec</code> · +6,37 pts</li><li><code>w:c</code> · +4,99 pts</li><li><code>b:sh/c</code> · +3,12 pts</li><li><code>s:sql/interpolacion</code> · +2,17 pts</li><li><code>w:sh</code> · +1,71 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-db5575b03d73" data-service="billing-service"
+ data-state="requiere_verificacion" data-severity="critica" data-codes="A08:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Critica</span>
+<span class="finding-title"><strong>Deserialización insegura de datos potencialmente no confiables.</strong>
+<small>billing-service · <code>billing-service/BillingController.java:20</code></small></span>
+<span class="finding-codes"><span>A08:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-db5575b03d73</code> · Java ·
+Requiere verificación · CWE-502</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>return ois.readObject();</code></pre>
+<h3>Remediación</h3><p>Usar formatos seguros como JSON o yaml.safe_load; evitar pickle, marshal, ObjectInputStream o unserialize sobre datos externos.</p>
+<h3>Severidad estimada</h3><p>Puede conducir a ejecución remota de código o alteración crítica del estado interno.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">96,18 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:96.18%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Deserialización insegura (pickle/yaml.load/ObjectInputStream/unserialize).</span><span class="number">+95,14 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:47.5705%"></span></div></li><li><div class="label"><span>Aparece el término «object».</span><span class="number">+1,61 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.8035%"></span></div></li><li><div class="label"><span>Aparece el término «return».</span><span class="number">-0,70 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar covered" style="left:49.6475%;width:0.3525%"></span></div></li><li><div class="label"><span>Aparece el término «read».</span><span class="number">+0,09 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.0455%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:deser/unsafe_loader</code> · +95,14 pts</li><li><code>w:object</code> · +1,61 pts</li><li><code>w:return</code> · -0,70 pts</li><li><code>w:read</code> · +0,09 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-0620c2c81d4e" data-service="billing-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A04:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Uso de algoritmo criptográfico débil, obsoleto o generador pseudoaleatorio inseguro.</strong>
+<small>billing-service · <code>billing-service/BillingController.java:24</code></small></span>
+<span class="finding-codes"><span>A04:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-0620c2c81d4e</code> · Java ·
+Requiere verificación · CWE-327</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>MessageDigest md = MessageDigest.getInstance(&lt;literal omitido&gt;);</code></pre>
+<h3>Remediación</h3><p>Usar Argon2id/bcrypt/scrypt para contraseñas, SHA-256/SHA-3, AES-GCM y CSPRNG (secrets, crypto.randomBytes, SecureRandom).</p>
+<h3>Severidad estimada</h3><p>Permite colisiones, descifrado por fuerza bruta o predicción de tokens y contraseñas.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">98,04 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:98.04%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Uso de función hash obsoleta (MD5 o SHA-1).</span><span class="number">+31,25 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:15.626%"></span></div></li><li><div class="label"><span>«md» aparece justo antes de «un número distinto de cero».</span><span class="number">+6,67 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.336%"></span></div></li><li><div class="label"><span>Aparece el término «md».</span><span class="number">+6,54 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.2685%"></span></div></li><li><div class="label"><span>Aparece el término «digest».</span><span class="number">+2,87 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.434%"></span></div></li><li><div class="label"><span>«get» aparece justo antes de «instance».</span><span class="number">+1,58 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.7925%"></span></div></li><li><div class="label"><span>Aparece el término «instance».</span><span class="number">+1,58 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.7925%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:crypto/weak_hash</code> · +31,25 pts</li><li><code>b:md/number</code> · +6,67 pts</li><li><code>w:md</code> · +6,54 pts</li><li><code>w:digest</code> · +2,87 pts</li><li><code>b:get/instance</code> · +1,58 pts</li><li><code>w:instance</code> · +1,58 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-098e3a9b2afe" data-service="files-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A04:2025 API10:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Validación del certificado del servidor deshabilitada.</strong>
+<small>files-service · <code>files-service/routes.js:9</code></small></span>
+<span class="finding-codes"><span>A04:2025</span><span>API10:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-098e3a9b2afe</code> · JavaScript ·
+Requiere verificación · CWE-295</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>const agent = new https.Agent({ rejectUnauthorized: false });</code></pre>
+<h3>Remediación</h3><p>Mantener la verificación TLS y configurar la autoridad certificadora autorizada.</p>
+<h3>Severidad estimada</h3><p>La conexión puede aceptar un interlocutor sin identidad comprobada.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,73 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.73%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Verificación de certificado TLS deshabilitada.</span><span class="number">+3,05 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.5265%"></span></div></li><li><div class="label"><span>Una opción que incluye «deny» tiene el valor «desactivado (false)».</span><span class="number">+0,49 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.243%"></span></div></li><li><div class="label"><span>Una opción que incluye «unauthorized» tiene el valor «desactivado (false)».</span><span class="number">+0,49 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.243%"></span></div></li><li><div class="label"><span>«unauthorized» aparece justo antes de «desactivado (false)».</span><span class="number">+0,49 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.243%"></span></div></li><li><div class="label"><span>«deny» aparece justo antes de «unauthorized».</span><span class="number">+0,27 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.133%"></span></div></li><li><div class="label"><span>Aparece el término «unauthorized».</span><span class="number">+0,27 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.133%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:tls/verify_disabled</code> · +3,05 pts</li><li><code>a:deny=false</code> · +0,49 pts</li><li><code>a:unauthorized=false</code> · +0,49 pts</li><li><code>b:unauthorized/false</code> · +0,49 pts</li><li><code>b:deny/unauthorized</code> · +0,27 pts</li><li><code>w:unauthorized</code> · +0,27 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-b1d6bfe4fd9f" data-service="files-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A05:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Consultas SQL sin enlace de parámetros.</strong>
+<small>files-service · <code>files-service/routes.js:12</code></small></span>
+<span class="finding-codes"><span>A05:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-b1d6bfe4fd9f</code> · JavaScript ·
+Requiere verificación · CWE-89</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>const rows = await pool.query(&lt;literal omitido&gt;);</code></pre>
+<h3>Remediación</h3><p>Pasar valores como parámetros del controlador y controlar identificadores dinámicos mediante listas permitidas.</p>
+<h3>Severidad estimada</h3><p>Si la entrada externa se incorpora a la consulta, puede alterar su estructura.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">95,10 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:95.1%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Consulta SQL construida mediante interpolación o concatenación.</span><span class="number">+23,34 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:11.67%"></span></div></li><li><div class="label"><span>«select» aparece justo antes de «from».</span><span class="number">+12,04 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:6.0215%"></span></div></li><li><div class="label"><span>Aparece el término «where».</span><span class="number">+8,15 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.0765%"></span></div></li><li><div class="label"><span>«query» aparece justo antes de «select».</span><span class="number">+4,08 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.0385%"></span></div></li><li><div class="label"><span>Aparece el término «select».</span><span class="number">+3,83 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.9145%"></span></div></li><li><div class="label"><span>Aparece el término «from».</span><span class="number">+3,78 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.888%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:sql/interpolacion</code> · +23,34 pts</li><li><code>b:select/from</code> · +12,04 pts</li><li><code>w:where</code> · +8,15 pts</li><li><code>b:query/select</code> · +4,08 pts</li><li><code>w:select</code> · +3,83 pts</li><li><code>w:from</code> · +3,78 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-edace8d0c313" data-service="files-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A01:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Acceso a archivos con ruta derivada de entrada externa sin normalización ni confinamiento.</strong>
+<small>files-service · <code>files-service/routes.js:17</code></small></span>
+<span class="finding-codes"><span>A01:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-edace8d0c313</code> · JavaScript ·
+Requiere verificación · CWE-22</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>const content = fs.readFileSync(&lt;literal omitido&gt; + req.query.filename);</code></pre>
+<h3>Remediación</h3><p>Resolver la ruta canónica, verificar que pertenezca al directorio base permitido y rechazar secuencias &#x27;..&#x27; o rutas absolutas.</p>
+<h3>Severidad estimada</h3><p>Un atacante podría leer o sobrescribir archivos arbitrarios fuera del directorio permitido.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,24 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.24%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Acceso a archivos con ruta derivada de entrada externa.</span><span class="number">+5,56 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.779%"></span></div></li><li><div class="label"><span>Aparece el término «file».</span><span class="number">+2,21 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.104%"></span></div></li><li><div class="label"><span>Aparece el término «uploads».</span><span class="number">+1,23 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.6135%"></span></div></li><li><div class="label"><span>Aparece el término «fs».</span><span class="number">+0,72 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.362%"></span></div></li><li><div class="label"><span>Aparece el término «read».</span><span class="number">+0,68 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.3385%"></span></div></li><li><div class="label"><span>«read» aparece justo antes de «file».</span><span class="number">+0,59 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.296%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:path/user_fs_access</code> · +5,56 pts</li><li><code>w:file</code> · +2,21 pts</li><li><code>w:uploads</code> · +1,23 pts</li><li><code>w:fs</code> · +0,72 pts</li><li><code>w:read</code> · +0,68 pts</li><li><code>b:read/file</code> · +0,59 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-d1d87385e5de" data-service="files-service"
+ data-state="requiere_verificacion" data-severity="critica" data-codes="A05:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Critica</span>
+<span class="finding-title"><strong>Posible inyección de comandos del sistema operativo mediante entrada dinámica o shell.</strong>
+<small>files-service · <code>files-service/routes.js:22</code></small></span>
+<span class="finding-codes"><span>A05:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-d1d87385e5de</code> · JavaScript ·
+Requiere verificación · CWE-78</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>child_process.exec(&lt;literal omitido&gt;, (err, out) =&gt; res.send(out));</code></pre>
+<h3>Remediación</h3><p>Evitar shell=True o invocación de intérpretes; pasar argumentos en arreglos fijos y validar entradas contra listas permitidas.</p>
+<h3>Severidad estimada</h3><p>Un atacante podría ejecutar comandos arbitrarios en el servidor o contenedor.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">93,93 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:93.93%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Ejecución de comando del sistema con argumentos dinámicos.</span><span class="number">+29,37 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:14.6865%"></span></div></li><li><div class="label"><span>Aparece el término «tmp».</span><span class="number">+8,78 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.3915%"></span></div></li><li><div class="label"><span>Aparece el término «exec».</span><span class="number">+8,39 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:4.194%"></span></div></li><li><div class="label"><span>Aparece el término «out».</span><span class="number">+6,66 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.331%"></span></div></li><li><div class="label"><span>Consulta SQL construida mediante interpolación o concatenación.</span><span class="number">+3,44 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.7195%"></span></div></li><li><div class="label"><span>Aparece el término «process».</span><span class="number">+2,80 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.402%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:cmd/exec_dynamic</code> · +29,37 pts</li><li><code>w:tmp</code> · +8,78 pts</li><li><code>w:exec</code> · +8,39 pts</li><li><code>w:out</code> · +6,66 pts</li><li><code>s:sql/interpolacion</code> · +3,44 pts</li><li><code>w:process</code> · +2,80 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-47f0a3ebb005" data-service="files-service"
+ data-state="requiere_verificacion" data-severity="critica" data-codes="A05:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Critica</span>
+<span class="finding-title"><strong>Evaluación o ejecución dinámica de código potencialmente controlado por entrada externa.</strong>
+<small>files-service · <code>files-service/routes.js:26</code></small></span>
+<span class="finding-codes"><span>A05:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-47f0a3ebb005</code> · JavaScript ·
+Requiere verificación · CWE-94</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>const result = eval(req.body.formula);</code></pre>
+<h3>Remediación</h3><p>Eliminar eval/exec/new Function sobre datos externos y reemplazarlos por parsers seguros o lógica declarativa.</p>
+<h3>Severidad estimada</h3><p>Permite ejecución remota de código (RCE) dentro del proceso del microservicio.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,31 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.31%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Evaluación dinámica de código (eval/exec/Function).</span><span class="number">+17,47 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:8.7345%"></span></div></li><li><div class="label"><span>Aparece el término «eval».</span><span class="number">+3,81 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.907%"></span></div></li><li><div class="label"><span>Aparece el término «formula».</span><span class="number">+1,43 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.7155%"></span></div></li><li><div class="label"><span>«eval» aparece justo antes de «req».</span><span class="number">+1,36 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.6785%"></span></div></li><li><div class="label"><span>«req» aparece justo antes de «body».</span><span class="number">+0,78 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.39%"></span></div></li><li><div class="label"><span>Aparece el término «body».</span><span class="number">+0,45 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.2265%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:code/eval_dynamic</code> · +17,47 pts</li><li><code>w:eval</code> · +3,81 pts</li><li><code>w:formula</code> · +1,43 pts</li><li><code>b:eval/req</code> · +1,36 pts</li><li><code>b:req/body</code> · +0,78 pts</li><li><code>w:body</code> · +0,45 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-7da7479ea65e" data-service="files-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A01:2025 API3:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Campos sensibles sin autorización por propiedad.</strong>
+<small>files-service · <code>files-service/routes.js:31</code></small></span>
+<span class="finding-codes"><span>A01:2025</span><span>API3:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-7da7479ea65e</code> · JavaScript ·
+Requiere verificación · CWE-915</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>Object.assign(userProfile, req.body);</code></pre>
+<h3>Remediación</h3><p>Usar listas de campos permitidos y autorizar propiedades sensibles del lado del servidor.</p>
+<h3>Severidad estimada</h3><p>La entrada o salida podría incluir propiedades fuera de los permisos del usuario.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,94 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.94%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Asignación masiva directa desde el cuerpo de la solicitud.</span><span class="number">+4,55 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.273%"></span></div></li><li><div class="label"><span>«object» aparece justo antes de «assign».</span><span class="number">+0,42 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.211%"></span></div></li><li><div class="label"><span>Aparece el término «assign».</span><span class="number">+0,42 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.211%"></span></div></li><li><div class="label"><span>Aparece el término «object».</span><span class="number">+0,20 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.1005%"></span></div></li><li><div class="label"><span>«req» aparece justo antes de «body».</span><span class="number">+0,11 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.0545%"></span></div></li><li><div class="label"><span>Aparece el término «body».</span><span class="number">+0,06 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.0275%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:prop/mass_assignment</code> · +4,55 pts</li><li><code>b:object/assign</code> · +0,42 pts</li><li><code>w:assign</code> · +0,42 pts</li><li><code>w:object</code> · +0,20 pts</li><li><code>b:req/body</code> · +0,11 pts</li><li><code>w:body</code> · +0,06 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-7910346dacd9" data-service="files-service"
+ data-state="requiere_verificacion" data-severity="media" data-codes="A04:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity medium">Media</span>
+<span class="finding-title"><strong>Cookie de sesión sin atributo Secure.</strong>
+<small>files-service · <code>files-service/routes.js:33</code></small></span>
+<span class="finding-codes"><span>A04:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-7910346dacd9</code> · JavaScript ·
+Requiere verificación · CWE-614</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>res.cookie(&lt;literal omitido&gt;, token, { httpOnly: false, secure: false });</code></pre>
+<h3>Remediación</h3><p>Marcar la cookie de sesión como Secure y exigir HTTPS en el servicio.</p>
+<h3>Severidad estimada</h3><p>El navegador podría enviar la cookie a través de un canal sin TLS.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,68 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.68%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>«cookie» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+0,84 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.422%"></span></div></li><li><div class="label"><span>«secure» aparece justo antes de «desactivado (false)».</span><span class="number">+0,56 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.2785%"></span></div></li><li><div class="label"><span>«secure» y «desactivado (false)» aparecen en el mismo fragmento.</span><span class="number">+0,56 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.2785%"></span></div></li><li><div class="label"><span>Cookie de sesión sin atributo Secure o HttpOnly.</span><span class="number">+0,49 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.2465%"></span></div></li><li><div class="label"><span>Aparece el término «cookie».</span><span class="number">+0,30 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.1485%"></span></div></li><li><div class="label"><span>Una opción que incluye «secure» tiene el valor «desactivado (false)».</span><span class="number">+0,26 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.131%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>c:cookie/false</code> · +0,84 pts</li><li><code>b:secure/false</code> · +0,56 pts</li><li><code>c:secure/false</code> · +0,56 pts</li><li><code>s:cookie/insecure</code> · +0,49 pts</li><li><code>w:cookie</code> · +0,30 pts</li><li><code>a:secure=false</code> · +0,26 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-cb6b7a718b78" data-service="files-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A01:2025 API7:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Destino de solicitud saliente sin restricciones.</strong>
+<small>files-service · <code>files-service/routes.js:38</code></small></span>
+<span class="finding-codes"><span>A01:2025</span><span>API7:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-cb6b7a718b78</code> · JavaScript ·
+Requiere verificación · CWE-918</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>const resp = await axios.get(req.body.target_url);</code></pre>
+<h3>Remediación</h3><p>Validar esquemas y destinos permitidos, volver a validar redirecciones y restringir la red saliente.</p>
+<h3>Severidad estimada</h3><p>Si un cliente controla el destino, el servicio podría iniciar solicitudes fuera de su ámbito autorizado.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,38 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.38%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Petición HTTP saliente hacia URL controlada por entrada sin allowlist.</span><span class="number">+7,53 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.7665%"></span></div></li><li><div class="label"><span>«target» aparece justo antes de «url».</span><span class="number">+1,88 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.9415%"></span></div></li><li><div class="label"><span>Aparece el término «url».</span><span class="number">+1,57 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.784%"></span></div></li><li><div class="label"><span>Aparece el término «target».</span><span class="number">+1,43 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.7135%"></span></div></li><li><div class="label"><span>Aparece el término «resp».</span><span class="number">+0,60 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.3005%"></span></div></li><li><div class="label"><span>Aparece el término «const».</span><span class="number">+0,57 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.2855%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:ssrf/dynamic_url</code> · +7,53 pts</li><li><code>b:target/url</code> · +1,88 pts</li><li><code>w:url</code> · +1,57 pts</li><li><code>w:target</code> · +1,43 pts</li><li><code>w:resp</code> · +0,60 pts</li><li><code>w:const</code> · +0,57 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-87108e725509" data-service="files-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A10:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Permiso concedido al fallar una comprobación.</strong>
+<small>files-service · <code>files-service/routes.js:42</code></small></span>
+<span class="finding-codes"><span>A10:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-87108e725509</code> · JavaScript ·
+Requiere verificación · CWE-636</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>function verifySafely(req) {</code></pre>
+<h3>Remediación</h3><p>Denegar la operación protegida cuando la política falle y registrar el incidente sin revelar detalles al cliente.</p>
+<h3>Severidad estimada</h3><p>Una excepción en el control puede terminar concediendo acceso.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">81,44 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:81.44%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Bloque catch/except vacío que oculta excepciones.</span><span class="number">+38,54 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:19.2705%"></span></div></li><li><div class="label"><span>Aparece el término «try».</span><span class="number">+23,38 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:11.6905%"></span></div></li><li><div class="label"><span>«catch» y «comprobar» aparecen en el mismo fragmento.</span><span class="number">+18,65 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:9.325%"></span></div></li><li><div class="label"><span>«try» aparece justo antes de «comprobar».</span><span class="number">+12,81 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:6.4035%"></span></div></li><li><div class="label"><span>Aparece el término «catch».</span><span class="number">+11,88 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:5.9395%"></span></div></li><li><div class="label"><span>«comprobar» y «comprobar» aparecen en el mismo fragmento.</span><span class="number">+5,73 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.8655%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:err/empty_catch</code> · +38,54 pts</li><li><code>w:try</code> · +23,38 pts</li><li><code>c:catch/verify</code> · +18,65 pts</li><li><code>b:try/verify</code> · +12,81 pts</li><li><code>w:catch</code> · +11,88 pts</li><li><code>c:verify/verify</code> · +5,73 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-72c7253a87bf" data-service="orders-service"
+ data-state="requiere_verificacion" data-severity="media" data-codes="A02:2025 API8:2023" data-scope="consigna">
+<details>
+<summary><span class="severity medium">Media</span>
+<span class="finding-title"><strong>Posible modo de depuración o diagnóstico detallado habilitado.</strong>
+<small>orders-service · <code>orders-service/orders.controller.ts:11</code></small></span>
+<span class="finding-codes"><span class="lab-badge">Consigna</span><span>A02:2025</span><span>API8:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-72c7253a87bf</code> · TypeScript ·
+Requiere verificación · CWE-489</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>synchronize: true,</code></pre>
+<h3>Remediación</h3><p>Desactivar la depuración en despliegues y enviar diagnósticos detallados a registros internos con control de acceso.</p>
+<h3>Severidad estimada</h3><p>En un entorno expuesto, el diagnóstico puede revelar detalles internos.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,00 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Modo depuración o sincronización insegura habilitado.</span><span class="number">+95,04 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:47.5205%"></span></div></li><li><div class="label"><span>Aparece el término «activado (true)».</span><span class="number">+7,19 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.597%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:debug/enabled</code> · +95,04 pts</li><li><code>w:true</code> · +7,19 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-7a70091a0d1d" data-service="orders-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A07:2025 API2:2023" data-scope="consigna">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Posible política que omite la expiración de sesión o token.</strong>
+<small>orders-service · <code>orders-service/orders.controller.ts:20</code></small></span>
+<span class="finding-codes"><span class="lab-badge">Consigna</span><span>A07:2025</span><span>API2:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-7a70091a0d1d</code> · TypeScript ·
+Requiere verificación · CWE-613</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>ignoreExpiration: true,</code></pre>
+<h3>Remediación</h3><p>Exigir expiración explícita, verificarla del lado del servidor y definir invalidación y renovación según el flujo de autenticación.</p>
+<h3>Severidad estimada</h3><p>Si controla sesiones activas, puede prolongar el uso de una sesión comprometida.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">98,22 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:98.22%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Expiración de sesión o token deshabilitada o ignorada.</span><span class="number">+40,45 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:20.2255%"></span></div></li><li><div class="label"><span>Aparece el término «expiración».</span><span class="number">+6,65 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.326%"></span></div></li><li><div class="label"><span>Una opción en sentido negativo sobre «expiración» tiene el valor «activado (true)».</span><span class="number">+3,46 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.7275%"></span></div></li><li><div class="label"><span>«expiración» y «activado (true)» aparecen en el mismo fragmento.</span><span class="number">+3,46 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.7275%"></span></div></li><li><div class="label"><span>«ignore» aparece justo antes de «expiración».</span><span class="number">+1,43 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.7165%"></span></div></li><li><div class="label"><span>Aparece el término «ignore».</span><span class="number">+1,43 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.7165%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:exp/disabled</code> · +40,45 pts</li><li><code>w:expire</code> · +6,65 pts</li><li><code>an:expire=true</code> · +3,46 pts</li><li><code>cn:expire/true</code> · +3,46 pts</li><li><code>b:ignore/expire</code> · +1,43 pts</li><li><code>w:ignore</code> · +1,43 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-20f78c99f594" data-service="orders-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A07:2025 API2:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Endpoint o manejador sensible expuesto sin verificación de autenticación.</strong>
+<small>orders-service · <code>orders-service/orders.controller.ts:28</code></small></span>
+<span class="finding-codes"><span>A07:2025</span><span>API2:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-20f78c99f594</code> · TypeScript ·
+Requiere verificación · CWE-306</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>@Post(&lt;literal omitido&gt;)</code></pre>
+<h3>Remediación</h3><p>Aplicar middleware, guard o dependencia de autenticación por defecto en todas las rutas no públicas.</p>
+<h3>Severidad estimada</h3><p>Usuarios anónimos podrían invocar operaciones de escritura o acceder a datos privados.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,48 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.48%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Endpoint sensible sin guard, middleware ni dependencia de autenticación.</span><span class="number">+11,29 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:5.6445%"></span></div></li><li><div class="label"><span>Aparece el término «post».</span><span class="number">+0,52 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.261%"></span></div></li><li><div class="label"><span>Aparece el término «async».</span><span class="number">+0,46 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.23%"></span></div></li><li><div class="label"><span>Señal estructural del código (route/handler).</span><span class="number">+0,46 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.2295%"></span></div></li><li><div class="label"><span>«this» aparece justo antes de «orders».</span><span class="number">+0,40 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.201%"></span></div></li><li><div class="label"><span>Aparece el término «create».</span><span class="number">+0,34 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.1725%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:route/missing_auth</code> · +11,29 pts</li><li><code>w:post</code> · +0,52 pts</li><li><code>w:async</code> · +0,46 pts</li><li><code>s:route/handler</code> · +0,46 pts</li><li><code>b:this/orders</code> · +0,40 pts</li><li><code>w:create</code> · +0,34 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-9016d69b11dc" data-service="orders-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A01:2025 API1:2023" data-scope="consigna">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Posible desactivación de la comprobación de propiedad de objetos.</strong>
+<small>orders-service · <code>orders-service/orders.controller.ts:34</code></small></span>
+<span class="finding-codes"><span class="lab-badge">Consigna</span><span>A01:2025</span><span>API1:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-9016d69b11dc</code> · TypeScript ·
+Requiere verificación · CWE-283</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>@Get(&lt;literal omitido&gt;)</code></pre>
+<h3>Remediación</h3><p>Exigir autorización del lado del servidor para cada objeto y operación; revisar cómo se vincula el acceso a la identidad autenticada.</p>
+<h3>Severidad estimada</h3><p>Si se aplica a objetos privados, podría permitir acceso entre cuentas.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">98,41 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:98.41%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Ruta por identificador de objeto sin comprobación de propiedad (BOLA).</span><span class="number">+3,41 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.7045%"></span></div></li><li><div class="label"><span>«by» aparece justo antes de «id».</span><span class="number">+1,92 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.9615%"></span></div></li><li><div class="label"><span>Aparece el término «by».</span><span class="number">+1,57 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.785%"></span></div></li><li><div class="label"><span>«string» aparece justo antes de «return».</span><span class="number">+1,49 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.746%"></span></div></li><li><div class="label"><span>Aparece el término «param».</span><span class="number">+0,89 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.447%"></span></div></li><li><div class="label"><span>Endpoint protegido con control de autenticación.</span><span class="number">+0,76 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.3815%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:route/id_no_owner_check</code> · +3,41 pts</li><li><code>b:by/id</code> · +1,92 pts</li><li><code>w:by</code> · +1,57 pts</li><li><code>b:string/return</code> · +1,49 pts</li><li><code>w:param</code> · +0,89 pts</li><li><code>s:route/has_auth</code> · +0,76 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-e04704d1d6d3" data-service="orders-service"
+ data-state="requiere_verificacion" data-severity="media" data-codes="A06:2025 API4:2023" data-scope="consigna">
+<details>
+<summary><span class="severity medium">Media</span>
+<span class="finding-title"><strong>Posible desactivación o ausencia de un límite declarado de frecuencia.</strong>
+<small>orders-service · <code>orders-service/orders.controller.ts:40</code></small></span>
+<span class="finding-codes"><span class="lab-badge">Consigna</span><span>A06:2025</span><span>API4:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-e04704d1d6d3</code> · TypeScript ·
+Requiere verificación · CWE-799</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>@Get(&lt;literal omitido&gt;)</code></pre>
+<h3>Remediación</h3><p>Definir límites por identidad y operación, aplicarlos de forma centralizada y revisar los límites efectivos del gateway.</p>
+<h3>Severidad estimada</h3><p>Las operaciones costosas podrían afectar la disponibilidad del servicio.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,01 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.01%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Consulta de listado sin paginación ni límite de registros.</span><span class="number">+7,66 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.828%"></span></div></li><li><div class="label"><span>«find» aparece justo antes de «all».</span><span class="number">+1,86 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.9305%"></span></div></li><li><div class="label"><span>Aparece el término «all».</span><span class="number">+1,55 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.775%"></span></div></li><li><div class="label"><span>Aparece el término «list».</span><span class="number">+1,16 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.582%"></span></div></li><li><div class="label"><span>«async» aparece justo antes de «list».</span><span class="number">+0,60 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.2985%"></span></div></li><li><div class="label"><span>Aparece el término «find».</span><span class="number">+0,59 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.2955%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:route/unbounded_list</code> · +7,66 pts</li><li><code>b:find/all</code> · +1,86 pts</li><li><code>w:all</code> · +1,55 pts</li><li><code>w:list</code> · +1,16 pts</li><li><code>b:async/list</code> · +0,60 pts</li><li><code>w:find</code> · +0,59 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-e0b4ef739596" data-service="orders-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A01:2025 API5:2023" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Operación sensible sin requisito de privilegios.</strong>
+<small>orders-service · <code>orders-service/orders.controller.ts:46</code></small></span>
+<span class="finding-codes"><span>A01:2025</span><span>API5:2023</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-e0b4ef739596</code> · TypeScript ·
+Requiere verificación · CWE-862</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>@Post(&lt;literal omitido&gt;)</code></pre>
+<h3>Remediación</h3><p>Aplicar controles de rol y permisos específicos en el servidor para cada operación sensible.</p>
+<h3>Severidad estimada</h3><p>Una cuenta con permisos ordinarios podría ejecutar funciones administrativas.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">96,84 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:96.84%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Operación administrativa sin validación explícita de rol (BFLA).</span><span class="number">+17,59 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:8.794%"></span></div></li><li><div class="label"><span>Aparece el término «admin».</span><span class="number">+7,50 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.749%"></span></div></li><li><div class="label"><span>«guard» aparece justo antes de «post».</span><span class="number">+3,06 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.529%"></span></div></li><li><div class="label"><span>«any» aparece justo antes de «return».</span><span class="number">+1,55 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.7735%"></span></div></li><li><div class="label"><span>«dto» aparece justo antes de «any».</span><span class="number">+1,55 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.7735%"></span></div></li><li><div class="label"><span>Aparece el término «any».</span><span class="number">+1,55 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.7735%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:route/admin_no_role_check</code> · +17,59 pts</li><li><code>w:admin</code> · +7,50 pts</li><li><code>b:guard/post</code> · +3,06 pts</li><li><code>b:any/return</code> · +1,55 pts</li><li><code>b:dto/any</code> · +1,55 pts</li><li><code>w:any</code> · +1,55 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-328f221fd428" data-service="proxy-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A04:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Validación del certificado del servidor deshabilitada.</strong>
+<small>proxy-service · <code>proxy-service/main.go:12</code></small></span>
+<span class="finding-codes"><span>A04:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-328f221fd428</code> · Go ·
+Requiere verificación · CWE-295</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>tr := &amp;http.Transport{TLSClientConfig: &amp;tls.Config{InsecureSkipVerify: true}}</code></pre>
+<h3>Remediación</h3><p>Mantener la verificación TLS y configurar la autoridad certificadora autorizada.</p>
+<h3>Severidad estimada</h3><p>La conexión puede aceptar un interlocutor sin identidad comprobada.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">79,00 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:79%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Verificación de certificado TLS deshabilitada.</span><span class="number">+55,05 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:27.5235%"></span></div></li><li><div class="label"><span>Aparece el término «tls».</span><span class="number">+20,32 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:10.1595%"></span></div></li><li><div class="label"><span>Aparece el término «client».</span><span class="number">+11,17 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:5.5865%"></span></div></li><li><div class="label"><span>Una opción en sentido negativo sobre «comprobar» tiene el valor «activado (true)».</span><span class="number">+10,30 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:5.1485%"></span></div></li><li><div class="label"><span>«comprobar» y «activado (true)» aparecen en el mismo fragmento.</span><span class="number">+10,30 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:5.1485%"></span></div></li><li><div class="label"><span>«comprobar» y «comprobar» aparecen en el mismo fragmento.</span><span class="number">+10,09 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:5.047%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:tls/verify_disabled</code> · +55,05 pts</li><li><code>w:tls</code> · +20,32 pts</li><li><code>w:client</code> · +11,17 pts</li><li><code>an:verify=true</code> · +10,30 pts</li><li><code>cn:verify/true</code> · +10,30 pts</li><li><code>cn:verify/verify</code> · +10,09 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-facb93d4d485" data-service="proxy-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A05:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Consultas SQL sin enlace de parámetros.</strong>
+<small>proxy-service · <code>proxy-service/main.go:18</code></small></span>
+<span class="finding-codes"><span>A05:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-facb93d4d485</code> · Go ·
+Requiere verificación · CWE-89</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>return db.QueryRow(fmt.Sprintf(&lt;literal omitido&gt;, id))</code></pre>
+<h3>Remediación</h3><p>Pasar valores como parámetros del controlador y controlar identificadores dinámicos mediante listas permitidas.</p>
+<h3>Severidad estimada</h3><p>Si la entrada externa se incorpora a la consulta, puede alterar su estructura.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,49 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.49%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Consulta SQL construida mediante interpolación o concatenación.</span><span class="number">+2,82 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:1.411%"></span></div></li><li><div class="label"><span>«select» aparece justo antes de «from».</span><span class="number">+1,32 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.6595%"></span></div></li><li><div class="label"><span>Aparece el término «where».</span><span class="number">+0,87 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.434%"></span></div></li><li><div class="label"><span>«where» aparece justo antes de «id».</span><span class="number">+0,45 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.223%"></span></div></li><li><div class="label"><span>Aparece el término «select».</span><span class="number">+0,40 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.1985%"></span></div></li><li><div class="label"><span>Aparece el término «from».</span><span class="number">+0,39 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.196%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:sql/interpolacion</code> · +2,82 pts</li><li><code>b:select/from</code> · +1,32 pts</li><li><code>w:where</code> · +0,87 pts</li><li><code>b:where/id</code> · +0,45 pts</li><li><code>w:select</code> · +0,40 pts</li><li><code>w:from</code> · +0,39 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-d232613673f0" data-service="proxy-service"
+ data-state="requiere_verificacion" data-severity="critica" data-codes="A05:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Critica</span>
+<span class="finding-title"><strong>Posible inyección de comandos del sistema operativo mediante entrada dinámica o shell.</strong>
+<small>proxy-service · <code>proxy-service/main.go:22</code></small></span>
+<span class="finding-codes"><span>A05:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-d232613673f0</code> · Go ·
+Requiere verificación · CWE-78</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>return exec.Command(&lt;literal omitido&gt;, &lt;literal omitido&gt;, &lt;literal omitido&gt;+r.URL.Query().Get(&lt;literal omitido&gt;)).CombinedOutput()</code></pre>
+<h3>Remediación</h3><p>Evitar shell=True o invocación de intérpretes; pasar argumentos en arreglos fijos y validar entradas contra listas permitidas.</p>
+<h3>Severidad estimada</h3><p>Un atacante podría ejecutar comandos arbitrarios en el servidor o contenedor.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">98,56 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:98.56%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Ejecución de comando del sistema con argumentos dinámicos.</span><span class="number">+6,05 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:3.0275%"></span></div></li><li><div class="label"><span>Aparece el término «exec».</span><span class="number">+1,62 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.8085%"></span></div></li><li><div class="label"><span>Aparece el término «c».</span><span class="number">+1,33 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.667%"></span></div></li><li><div class="label"><span>«exec» y «un número distinto de cero» aparecen en el mismo fragmento.</span><span class="number">+1,25 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.6265%"></span></div></li><li><div class="label"><span>Aparece el término «output».</span><span class="number">+0,96 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.478%"></span></div></li><li><div class="label"><span>«sh» aparece justo antes de «c».</span><span class="number">+0,91 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.455%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:cmd/exec_dynamic</code> · +6,05 pts</li><li><code>w:exec</code> · +1,62 pts</li><li><code>w:c</code> · +1,33 pts</li><li><code>c:exec/number</code> · +1,25 pts</li><li><code>w:output</code> · +0,96 pts</li><li><code>b:sh/c</code> · +0,91 pts</li></ul></details>
+</div></div>
+</div></details></article><article class="finding" id="VM-a3403559119a" data-service="proxy-service"
+ data-state="requiere_verificacion" data-severity="alta" data-codes="A01:2025" data-scope="ampliacion">
+<details>
+<summary><span class="severity warm">Alta</span>
+<span class="finding-title"><strong>Destino de solicitud saliente sin restricciones.</strong>
+<small>proxy-service · <code>proxy-service/main.go:26</code></small></span>
+<span class="finding-codes"><span>A01:2025</span><span class="arrow" aria-hidden="true">▸</span></span></summary>
+<div class="content">
+<p class="finding-id muted"><code>VM-a3403559119a</code> · Go ·
+Requiere verificación · CWE-918</p>
+<div class="finding-detail"><div>
+<h3>Evidencia</h3><pre><code>return http.Get(r.URL.Query().Get(&lt;literal omitido&gt;))</code></pre>
+<h3>Remediación</h3><p>Validar esquemas y destinos permitidos, volver a validar redirecciones y restringir la red saliente.</p>
+<h3>Severidad estimada</h3><p>Si un cliente controla el destino, el servicio podría iniciar solicitudes fuera de su ámbito autorizado.</p></div>
+<div><h3>Puntaje del aviso <span class="muted">99,30 / 100</span></h3>
+<div class="compact-track"><div class="track" aria-hidden="true"><span class="bar " style="left:0%;width:99.3%"></span></div></div>
+<p class="muted">El modelo usa este puntaje para decidir el estado del aviso. La seguridad se verifica en el código.</p>
+<h3>¿Qué vio el modelo?</h3><p class="panel-note">+ Aumenta la sospecha · − La reduce. Cada fila se mide por separado.</p><ul class="chart"><li><div class="label"><span>Petición HTTP saliente hacia URL controlada por entrada sin allowlist.</span><span class="number">+5,44 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:2.719%"></span></div></li><li><div class="label"><span>«target» aparece justo antes de «url».</span><span class="number">+1,55 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.777%"></span></div></li><li><div class="label"><span>Aparece el término «url».</span><span class="number">+1,31 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.6565%"></span></div></li><li><div class="label"><span>Aparece el término «target».</span><span class="number">+1,20 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.602%"></span></div></li><li><div class="label"><span>«get» aparece justo antes de «r».</span><span class="number">+0,89 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.447%"></span></div></li><li><div class="label"><span>«query» y «http» aparecen en el mismo fragmento.</span><span class="number">+0,89 pts</span></div><div class="track" aria-hidden="true"><span class="zero"></span><span class="bar warm" style="left:50%;width:0.447%"></span></div></li></ul><details><summary>Señales y variación del puntaje · detalle técnico</summary><p class="panel-note"><code>w:</code> término · <code>b:</code> términos consecutivos · <code>a:</code> asignación · <code>c:</code> términos en el mismo fragmento · <code>s:</code> estructura</p><ul><li><code>s:ssrf/dynamic_url</code> · +5,44 pts</li><li><code>b:target/url</code> · +1,55 pts</li><li><code>w:url</code> · +1,31 pts</li><li><code>w:target</code> · +1,20 pts</li><li><code>b:get/r</code> · +0,89 pts</li><li><code>c:query/http</code> · +0,89 pts</li></ul></details>
+</div></div>
+</div></details></article></section>
+<section id="comparacion"><h2 class="section-title">Comparación con la skill OWASP de HVE Core</h2><p class="muted comparison-note">OWASP Web 2025 · Coincidencia por archivo, línea y categoría dentro de los archivos revisados por ambos.</p><p class="empty">Agrega <code>--hve</code> al escaneo para ejecutar la revisión automática con GitHub Copilot.</p></section>
+<section id="servicios"><h2 class="section-title">Microservicios</h2>
+<div class="table-wrap" role="region" aria-label="Servicio" tabindex="0"><table><thead><tr><th scope="col">Servicio</th><th scope="col">Directorio</th><th scope="col">Descubrimiento</th><th scope="col">Lenguajes</th><th scope="col">Tecnologías</th><th scope="col">Avisos</th></tr></thead><tbody><tr><td>auth-service</td><td>auth-service</td><td>Compose</td><td>Python</td><td></td><td>10</td></tr><tr><td>billing-service</td><td>billing-service</td><td>Compose</td><td>Java</td><td></td><td>5</td></tr><tr><td>files-service</td><td>files-service</td><td>Compose</td><td>JavaScript</td><td></td><td>9</td></tr><tr><td>orders-service</td><td>orders-service</td><td>Compose</td><td>TypeScript</td><td></td><td>6</td></tr><tr><td>proxy-service</td><td>proxy-service</td><td>Compose</td><td>Go</td><td></td><td>4</td></tr><tr><td>raíz</td><td>.</td><td>archivos sin servicio asignado</td><td></td><td></td><td>1</td></tr></tbody></table></div></section>
+<section id="categorias"><h2 class="section-title">Catálogo OWASP</h2>
+<div class="table-wrap" role="region" aria-label="Código" tabindex="0"><table><thead><tr><th scope="col">Código</th><th scope="col">Categoría</th><th scope="col">Entrenamiento</th><th scope="col">Alcance</th><th scope="col">Avisos</th></tr></thead><tbody><tr><td>A01:2025</td><td>Control de acceso roto</td><td>Con patrones entrenados</td><td>Consigna</td><td>6</td></tr><tr><td>A02:2025</td><td>Configuración de seguridad incorrecta</td><td>Con patrones entrenados</td><td>Consigna</td><td>6</td></tr><tr><td>A03:2025</td><td>Fallas en la cadena de suministro de software</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>A04:2025</td><td>Fallas criptográficas</td><td>Con patrones entrenados</td><td>Consigna</td><td>6</td></tr><tr><td>A05:2025</td><td>Inyección</td><td>Con patrones entrenados</td><td>Ampliación</td><td>7</td></tr><tr><td>A06:2025</td><td>Diseño inseguro</td><td>Con patrones entrenados</td><td>Consigna</td><td>1</td></tr><tr><td>A07:2025</td><td>Fallas de autenticación</td><td>Con patrones entrenados</td><td>Consigna</td><td>3</td></tr><tr><td>A08:2025</td><td>Fallas de integridad del software o los datos</td><td>Con patrones entrenados</td><td>Ampliación</td><td>2</td></tr><tr><td>A09:2025</td><td>Fallas en el registro y las alertas de seguridad</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>A10:2025</td><td>Manejo inadecuado de condiciones excepcionales</td><td>Con patrones entrenados</td><td>Ampliación</td><td>2</td></tr><tr><td>API1:2023</td><td>Autorización rota a nivel de objeto</td><td>Con patrones entrenados</td><td>Consigna</td><td>1</td></tr><tr><td>API2:2023</td><td>Autenticación rota</td><td>Con patrones entrenados</td><td>Consigna</td><td>4</td></tr><tr><td>API3:2023</td><td>Autorización rota a nivel de propiedades del objeto</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>API4:2023</td><td>Consumo de recursos sin restricciones</td><td>Con patrones entrenados</td><td>Consigna</td><td>1</td></tr><tr><td>API5:2023</td><td>Autorización rota a nivel de función</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>API6:2023</td><td>Acceso sin restricciones a flujos de negocio sensibles</td><td>Con patrones entrenados</td><td>Ampliación</td><td>0</td></tr><tr><td>API7:2023</td><td>Falsificación de solicitudes del lado del servidor</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr><tr><td>API8:2023</td><td>Configuración de seguridad incorrecta</td><td>Con patrones entrenados</td><td>Consigna</td><td>5</td></tr><tr><td>API9:2023</td><td>Inventario inadecuado de API</td><td>Con patrones entrenados</td><td>Ampliación</td><td>0</td></tr><tr><td>API10:2023</td><td>Consumo inseguro de API</td><td>Con patrones entrenados</td><td>Ampliación</td><td>1</td></tr></tbody></table></div></section>
+<section id="archivos"><h2 class="section-title">Inventario de archivos y unidades evaluadas</h2>
+<div class="inventory-filter" hidden><label for="inventory-query">Buscar en el inventario</label><input type="search" id="inventory-query" placeholder="Archivo, servicio o formato"><small id="file-count" aria-live="polite">8 archivos</small></div><div class="table-wrap" role="region" aria-label="Archivo" tabindex="0"><table><thead><tr><th scope="col">Archivo</th><th scope="col">Servicio</th><th scope="col">Formato</th><th scope="col">Tipo</th><th scope="col">Unidades</th></tr></thead><tbody><tr><td>docker-compose.yml</td><td>raíz</td><td>YAML</td><td>Contenedores</td><td>4</td></tr><tr><td>auth-service/Dockerfile</td><td>auth-service</td><td>Dockerfile</td><td>Contenedores</td><td>3</td></tr><tr><td>auth-service/main.py</td><td>auth-service</td><td>Python</td><td>Código fuente</td><td>16</td></tr><tr><td>billing-service/BillingController.java</td><td>billing-service</td><td>Java</td><td>Código fuente</td><td>9</td></tr><tr><td>files-service/routes.js</td><td>files-service</td><td>JavaScript</td><td>Código fuente</td><td>17</td></tr><tr><td>orders-service/Dockerfile</td><td>orders-service</td><td>Dockerfile</td><td>Contenedores</td><td>3</td></tr><tr><td>orders-service/orders.controller.ts</td><td>orders-service</td><td>TypeScript</td><td>Código fuente</td><td>13</td></tr><tr><td>proxy-service/main.go</td><td>proxy-service</td><td>Go</td><td>Código fuente</td><td>14</td></tr></tbody></table></div></section>
+
+<footer>Un aviso de análisis estático requiere verificación en el contexto del proyecto.</footer>
+</main></div><script>
+const fold = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const form = document.querySelector('.filters');
+const shortcuts = [...document.querySelectorAll('[data-service-filter]')];
+if (form) {
+    const cards = [...document.querySelectorAll('.finding')];
+    const texts = cards.map(card => fold(card.textContent));
+    const section = document.getElementById('hallazgos');
+    const count = document.getElementById('finding-count');
+    const empty = document.getElementById('no-match');
+    function update() {
+        const query = fold(form.elements.q.value).trim();
+        const service = form.elements.service.value;
+        const state = form.elements.state.value;
+        const severity = form.elements.severity.value;
+        const category = form.elements.category.value;
+        const scope = form.elements.scope.value;
+        let visible = 0;
+        cards.forEach((card, index) => {
+            const match = (!query || texts[index].includes(query))
+                && (!service || card.dataset.service === service)
+                && (!state || card.dataset.state === state)
+                && (!severity || card.dataset.severity === severity)
+                && (!scope || card.dataset.scope === scope)
+                && (!category || card.dataset.codes.split(' ').includes(category));
+            card.hidden = !match;
+            visible += Number(match);
+        });
+        count.textContent = visible + ' de ' + cards.length + ' avisos';
+        empty.hidden = visible > 0;
+        shortcuts.forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.serviceFilter === service));
+        });
+    }
+    form.addEventListener('submit', event => event.preventDefault());
+    form.addEventListener('input', update);
+    form.addEventListener('reset', () => queueMicrotask(update));
+    shortcuts.forEach(button => button.addEventListener('click', () => {
+        form.reset();
+        form.elements.service.value = button.dataset.serviceFilter;
+        update();
+        section.focus({preventScroll: true});
+        section.scrollIntoView();
+    }));
+    shortcuts.forEach(button => { button.hidden = false; });
+    form.hidden = false;
+    update();
+}
+const inventory = document.querySelector('.inventory-filter');
+if (inventory) {
+    const field = document.getElementById('inventory-query');
+    const rows = [...document.querySelectorAll('#archivos tbody tr')];
+    const texts = rows.map(row => fold(row.textContent));
+    field.addEventListener('input', () => {
+        const query = fold(field.value).trim();
+        let visible = 0;
+        rows.forEach((row, index) => {
+            row.hidden = !texts[index].includes(query);
+            visible += Number(!row.hidden);
+        });
+        document.getElementById('file-count').textContent = visible + ' de ' + rows.length + ' archivos';
+    });
+    inventory.hidden = false;
+}
+</script></body></html>

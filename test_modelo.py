@@ -130,6 +130,73 @@ class SemmaDeliveryTest(unittest.TestCase):
                 "hallazgos": [{"archivo": "main.py", "linea": 100, "categoria": "A01:2025"}],
             }), batch)
 
+    def test_v2_polyglot_realistic_microservices_benchmark_high_recall_and_zero_safe_fp(self):
+        from modelo_seguridad.semma.catalog import STANDARDS
+        root = DEMO / "proyecto-realista-vuln"
+        report = scan(root, load_model(), tuple(STANDARDS), root / "unused")
+        self.assertTrue(
+            {"Python", "TypeScript", "JavaScript", "Java", "Go", "Dockerfile", "YAML"}
+            <= set(report["resumen"]["lenguajes_y_formatos"])
+        )
+        by_file_pat = {(h["archivo"], h["patron"]) for h in report["hallazgos"] if h["estado"] == "requiere_verificacion"}
+        expected_pairs = {
+            ("docker-compose.yml", "container_privilege"),
+            ("auth-service/Dockerfile", "supply_chain"),
+            ("auth-service/Dockerfile", "container_privilege"),
+            ("auth-service/main.py", "hardcoded_secret"),
+            ("auth-service/main.py", "debug"),
+            ("auth-service/main.py", "cors_misconfig"),
+            ("auth-service/main.py", "weak_crypto"),
+            ("auth-service/main.py", "jwt_signature"),
+            ("auth-service/main.py", "unsafe_deserialization"),
+            ("auth-service/main.py", "audit_logging"),
+            ("auth-service/main.py", "error_exposure"),
+            ("orders-service/orders.controller.ts", "debug"),
+            ("orders-service/orders.controller.ts", "expiration"),
+            ("orders-service/orders.controller.ts", "missing_auth"),
+            ("orders-service/orders.controller.ts", "ownership"),
+            ("orders-service/orders.controller.ts", "rate_limit"),
+            ("orders-service/orders.controller.ts", "function_access"),
+            ("files-service/routes.js", "tls_peer"),
+            ("files-service/routes.js", "sql_binding"),
+            ("files-service/routes.js", "path_traversal"),
+            ("files-service/routes.js", "command_injection"),
+            ("files-service/routes.js", "code_injection"),
+            ("files-service/routes.js", "property_access"),
+            ("files-service/routes.js", "session_cookie"),
+            ("files-service/routes.js", "outbound_destination"),
+            ("files-service/routes.js", "fail_open"),
+            ("billing-service/BillingController.java", "cors_misconfig"),
+            ("billing-service/BillingController.java", "sql_binding"),
+            ("billing-service/BillingController.java", "command_injection"),
+            ("billing-service/BillingController.java", "unsafe_deserialization"),
+            ("billing-service/BillingController.java", "weak_crypto"),
+            ("proxy-service/main.go", "tls_peer"),
+            ("proxy-service/main.go", "sql_binding"),
+            ("proxy-service/main.go", "command_injection"),
+            ("proxy-service/main.go", "outbound_destination"),
+        }
+        self.assertEqual(by_file_pat, expected_pairs)
+        # Ensure ZERO findings on hardened orders-service Dockerfile and safe controls
+        self.assertFalse(any(h["archivo"] == "orders-service/Dockerfile" for h in report["hallazgos"]))
+        self.assertFalse(any(h["archivo"] == "orders-service/orders.controller.ts" and h["linea"] in {5, 15, 52, 58}
+                             for h in report["hallazgos"]))
+
+    def test_known_provider_secrets_detected_without_committing_literals(self):
+        from modelo_seguridad.semma.model import predict
+        model = load_model()
+        samples = [
+            'aws_key = "' + "AK" + "IA0100EXAMPLEKEY0100" + '"',
+            'const stripeKey = "' + "sk_" + "live_" + "orders9482aBcDeFgH0100" + '";',
+            'github_token = "' + "gh" + "p_" + "orders1234567890AbCdEfGhIjKl0100" + '"',
+            'const key = "' + "-----BEGIN " + "RSA PRIVATE KEY-----\\nMIIEpAIBAAKCAQEA0100" + '";',
+            'const provider = "' + "sk_" + "live_" + "99887766554433221100aabb" + '";',
+        ]
+        for snippet in samples:
+            preds = predict(model, snippet, include_pending=True, kind="line", language="Python")
+            labels = [label for label, _, categorized, _ in preds if categorized]
+            self.assertIn("hardcoded_secret", labels, f"No detectó secreto conocido en: {snippet}")
+
 
 if __name__ == "__main__":
     unittest.main()

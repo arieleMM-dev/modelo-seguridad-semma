@@ -168,9 +168,69 @@ CONTROLS = {
     ),
     "request_size": Control(
         "A06:2025", "API4:2023", "CWE-770",
-        "Límite de tamaño de solicitudes deshabilitado.",
+        "Límite de tamaño de solicitudes deshabilitado o excesivo.",
         "media", "Los cuerpos o archivos grandes pueden consumir memoria o almacenamiento.",
         "Limitar tamaño y frecuencia en gateway y aplicación, y rechazar temprano entradas excesivas.",
+    ),
+    "hardcoded_secret": Control(
+        "A04:2025", "API2:2023", "CWE-798",
+        "Credencial, clave secreta o token codificado directamente en el código fuente.",
+        "critica", "Cualquier persona con acceso al repositorio puede comprometer autenticación, firmas o servicios externos.",
+        "Mover secretos a variables de entorno o un gestor de secretos (Vault, KMS, GitHub Secrets) y rotar las claves expuestas.",
+    ),
+    "weak_crypto": Control(
+        "A04:2025", "", "CWE-327",
+        "Uso de algoritmo criptográfico débil, obsoleto o generador pseudoaleatorio inseguro.",
+        "alta", "Permite colisiones, descifrado por fuerza bruta o predicción de tokens y contraseñas.",
+        "Usar Argon2id/bcrypt/scrypt para contraseñas, SHA-256/SHA-3, AES-GCM y CSPRNG (secrets, crypto.randomBytes, SecureRandom).",
+    ),
+    "command_injection": Control(
+        "A05:2025", "", "CWE-78",
+        "Posible inyección de comandos del sistema operativo mediante entrada dinámica o shell.",
+        "critica", "Un atacante podría ejecutar comandos arbitrarios en el servidor o contenedor.",
+        "Evitar shell=True o invocación de intérpretes; pasar argumentos en arreglos fijos y validar entradas contra listas permitidas.",
+    ),
+    "code_injection": Control(
+        "A05:2025", "", "CWE-94",
+        "Evaluación o ejecución dinámica de código potencialmente controlado por entrada externa.",
+        "critica", "Permite ejecución remota de código (RCE) dentro del proceso del microservicio.",
+        "Eliminar eval/exec/new Function sobre datos externos y reemplazarlos por parsers seguros o lógica declarativa.",
+    ),
+    "path_traversal": Control(
+        "A01:2025", "", "CWE-22",
+        "Acceso a archivos con ruta derivada de entrada externa sin normalización ni confinamiento.",
+        "alta", "Un atacante podría leer o sobrescribir archivos arbitrarios fuera del directorio permitido.",
+        "Resolver la ruta canónica, verificar que pertenezca al directorio base permitido y rechazar secuencias '..' o rutas absolutas.",
+    ),
+    "unsafe_deserialization": Control(
+        "A08:2025", "", "CWE-502",
+        "Deserialización insegura de datos potencialmente no confiables.",
+        "critica", "Puede conducir a ejecución remota de código o alteración crítica del estado interno.",
+        "Usar formatos seguros como JSON o yaml.safe_load; evitar pickle, marshal, ObjectInputStream o unserialize sobre datos externos.",
+    ),
+    "cors_misconfig": Control(
+        "A02:2025", "API8:2023", "CWE-942",
+        "Configuración CORS excesivamente permisiva (comodín '*' o reflexión sin lista blanca).",
+        "media", "Sitios externos podrían realizar solicitudes no autorizadas hacia la API del microservicio.",
+        "Restringir Access-Control-Allow-Origin a dominios explícitos de confianza y nunca combinar '*' con credenciales.",
+    ),
+    "missing_auth": Control(
+        "A07:2025", "API2:2023", "CWE-306",
+        "Endpoint o manejador sensible expuesto sin verificación de autenticación.",
+        "alta", "Usuarios anónimos podrían invocar operaciones de escritura o acceder a datos privados.",
+        "Aplicar middleware, guard o dependencia de autenticación por defecto en todas las rutas no públicas.",
+    ),
+    "error_exposure": Control(
+        "A10:2025", "API8:2023", "CWE-209",
+        "Exposición de trazas de error, excepciones internas o detalles de BD en respuestas HTTP.",
+        "media", "Revela estructura interna, rutas, consultas SQL o versiones que facilitan ataques dirigidos.",
+        "Devolver mensajes genéricos y códigos HTTP controlados al cliente; registrar la traza completa solo en logs internos seguros.",
+    ),
+    "container_privilege": Control(
+        "A02:2025", "", "CWE-250",
+        "Contenedor o despliegue configurado con privilegios excesivos o usuario root.",
+        "alta", "Si el servicio resulta comprometido, el atacante obtiene privilegios elevados o facilita el escape del contenedor.",
+        "Ejecutar con usuario no privilegiado (USER appuser), desactivar privileged y limitar capacidades del kernel.",
     ),
 }
 LABELS = tuple(CONTROLS)

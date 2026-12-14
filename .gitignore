@@ -1,10 +1,45 @@
+# Entornos virtuales y compilación Python
 .venv/
+venv/
 .deps/
 __pycache__/
 *.py[cod]
 *.egg-info/
 build/
 dist/
+.pytest_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Reportes locales y herramientas auxiliares no versionadas
 /reportes/
 /codex-skills-starter/
-.ipynb_checkpoints/
+*.log
+*.tmp
+*.bak
+
+# Seguridad y confidencialidad (evitar fuga de secretos, llaves y BD locales)
+.env
+.env.*
+!.env.example
+secrets/
+*credentials*.json
+*secret*.json
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+*.jks
+*.kdbx
+*.sqlite
+*.sqlite3
+*.db
+
+# Archivos locales del sistema operativo e IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

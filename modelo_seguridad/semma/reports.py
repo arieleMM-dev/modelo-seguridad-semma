@@ -22,7 +22,12 @@ FILE_TYPES = {
     "definicion_api": "Definición de API",
     "manifiesto_dependencias": "Dependencias",
 }
-MODEL_LABELS = {"regresion_logistica": "Regresión logística", "random_forest": "Random Forest"}
+MODEL_LABELS = {
+    "regresion_logistica": "Regresión logística",
+    "svm_lineal": "SVM lineal calibrado",
+    "random_forest": "Random Forest",
+    "extra_trees": "Extra Trees",
+}
 STANDARD_LABELS = {"owasp2025": "OWASP Web 2025", "api2023": "OWASP API 2023"}
 
 STYLE = """
@@ -287,9 +292,9 @@ def distribution(rows):
 
 
 def overview(report, by_code, by_severity):
-    chart_labels = [("alta", "warm"), ("media", "medium"), ("baja", "covered"), ("pendiente", "neutral")]
+    chart_labels = [("critica", "warm"), ("alta", "warm"), ("media", "medium"), ("baja", "covered"), ("pendiente", "neutral")]
     severities = [(key.capitalize(), by_severity[key], tone) for key, tone in chart_labels
-                  if by_severity[key] or key in {"alta", "media", "baja"}]
+                  if by_severity[key] or key in {"critica", "alta", "media", "baja"}]
     known = {key for key, _ in chart_labels}
     severities.extend((key.capitalize(), count, "neutral") for key, count in sorted(by_severity.items())
                       if key not in known)
@@ -327,26 +332,94 @@ SIGNAL_TERMS = {
 }
 
 
+STRUCTURAL_DESCRIPTIONS = {
+    "sql/interpolacion": "Consulta SQL construida mediante interpolación o concatenación.",
+    "sql/parametro": "Consulta SQL con enlace de parámetros.",
+    "nosql/raw_user_query": "Consulta NoSQL alimentada directamente con entrada del cliente.",
+    "cmd/shell_true": "Invocación de comando del sistema con shell=True.",
+    "cmd/exec_dynamic": "Ejecución de comando del sistema con argumentos dinámicos.",
+    "cmd/safe_arglist": "Ejecución de proceso con lista fija de argumentos.",
+    "code/eval_dynamic": "Evaluación dinámica de código (eval/exec/Function).",
+    "code/safe_parse": "Parseo estructurado seguro (JSON/literal_eval).",
+    "xss/unsafe_html": "Inserción de HTML o plantilla sin escape contextual.",
+    "xss/safe_escape": "Salida HTML escapada o sanitizada.",
+    "path/user_fs_access": "Acceso a archivos con ruta derivada de entrada externa.",
+    "path/confined_safe": "Ruta de archivo normalizada y confinada al directorio base.",
+    "deser/unsafe_loader": "Deserialización insegura (pickle/yaml.load/ObjectInputStream/unserialize).",
+    "deser/safe_loader": "Deserialización segura (safe_load/JSON).",
+    "secret/known_token_or_key": "Formato compatible con credencial, llave privada o token real.",
+    "secret/hardcoded_literal": "Asignación literal de clave o contraseña con entropía significativa.",
+    "secret/from_env_safe": "Secreto obtenido desde variable de entorno o gestor de secretos.",
+    "crypto/weak_hash": "Uso de función hash obsoleta (MD5 o SHA-1).",
+    "crypto/weak_cipher": "Uso de cifrado o modo inseguro (DES/RC4/ECB).",
+    "crypto/insecure_prng": "Generador pseudoaleatorio no criptográfico en contexto sensible.",
+    "crypto/strong_algo": "Primitiva criptográfica moderna y segura.",
+    "jwt/no_verify": "Decodificación de JWT sin verificación de firma o con algoritmo 'none'.",
+    "jwt/no_algorithms": "Estrategia o verificación JWT sin restringir explícitamente los algoritmos permitidos.",
+    "jwt/verified": "Verificación estricta de firma JWT.",
+    "exp/disabled": "Expiración de sesión o token deshabilitada o ignorada.",
+    "exp/enforced": "Expiración de sesión o token exigida.",
+    "tls/verify_disabled": "Verificación de certificado TLS deshabilitada.",
+    "tls/verify_enabled": "Verificación de certificado TLS habilitada.",
+    "net/insecure_transport": "Transporte sin cifrado HTTPS/TLS obligatorio.",
+    "net/https_enforced": "Transporte cifrado HTTPS/TLS exigido.",
+    "cookie/insecure": "Cookie de sesión sin atributo Secure o HttpOnly.",
+    "cookie/secure": "Cookie de sesión protegida con atributos seguros.",
+    "cors/wildcard": "Política CORS permisiva con comodín '*'.",
+    "cors/unsafe_env_fallback": "CORS con variable de entorno opcional sin respaldo seguro (evalúa a origen abierto '*').",
+    "cors/allowlist_safe": "Política CORS restringida a orígenes permitidos.",
+    "debug/enabled": "Modo depuración o sincronización insegura habilitado.",
+    "debug/disabled": "Modo depuración deshabilitado.",
+    "docker/privileged_or_root": "Contenedor con privilegios elevados o usuario root.",
+    "docker/missing_non_root_user": "Etapa de Dockerfile sin instrucción USER no privilegiada.",
+    "docker/non_root_safe": "Contenedor ejecutándose sin privilegios de root.",
+    "sc/unpinned_or_no_provenance": "Dependencia o imagen sin versión fijada o sin procedencia.",
+    "sc/pinned_or_verified": "Dependencia o imagen fijada por versión/digest.",
+    "route/missing_auth": "Endpoint sensible sin guard, middleware ni dependencia de autenticación.",
+    "route/has_auth": "Endpoint protegido con control de autenticación.",
+    "route/id_no_owner_check": "Ruta por identificador de objeto sin comprobación de propiedad (BOLA).",
+    "route/has_owner_check": "Comprobación de propiedad del objeto presente.",
+    "route/admin_no_role_check": "Operación administrativa sin validación explícita de rol (BFLA).",
+    "route/has_role_check": "Validación de roles/permisos presente.",
+    "route/unbounded_list": "Consulta de listado sin paginación ni límite de registros.",
+    "route/has_pagination": "Consulta acotada mediante paginación o límite.",
+    "prop/mass_assignment": "Asignación masiva directa desde el cuerpo de la solicitud.",
+    "prop/implicit_conversion": "Conversión implícita de tipos habilitada en validación de entrada.",
+    "prop/sensitive_exposed": "Exposición de campos sensibles (ej. hash de contraseña).",
+    "prop/dto_allowlist_safe": "Entrada restringida por DTO o lista blanca de propiedades.",
+    "ssrf/dynamic_url": "Petición HTTP saliente hacia URL controlada por entrada sin allowlist.",
+    "ssrf/unrestricted_url_validator": "Validador @IsUrl() sin restringir protocolo HTTPS ni esquema obligatorio.",
+    "ssrf/allowlist_safe": "Destino saliente validado contra lista permitida.",
+    "err/empty_catch": "Bloque catch/except vacío que oculta excepciones.",
+    "err/fail_open": "Comportamiento fail-open: concede paso o acceso ante una excepción.",
+    "err/guard_fail_open": "Guard de autorización con retorno permisivo (fail-open) ante roles no definidos.",
+    "err/stack_leak": "Exposición de traza de error o excepción interna al cliente.",
+    "log/disabled_or_secret_leak": "Auditoría deshabilitada o registro de credenciales/tokens en logs.",
+    "log/raw_error_console": "Volcado directo de excepciones o detalles crudos de BD por consola en lugar de auditoría estructurada.",
+}
+
+
 def signal_description(feature):
     prefix, _, payload = feature.partition(":")
-    separator = "=" if prefix == "a" else "/"
+    separator = "=" if prefix in {"a", "an"} else "/"
     kind, _, other = payload.partition(separator)
     name = SIGNAL_TERMS.get(kind, kind)
     value = SIGNAL_TERMS.get(other, other)
     if prefix == "s":
-        return {
-            "sql/interpolacion": "La consulta tiene una señal de interpolación en el texto SQL.",
-            "sql/parametro": "La consulta tiene una señal de enlace de parámetros.",
-        }.get(payload, "Señal de estructura del código.")
+        return STRUCTURAL_DESCRIPTIONS.get(payload, f"Señal estructural del código ({payload}).")
+    if prefix == "k":
+        return f"Unidad analizada como bloque sintáctico ({payload})."
+    if prefix == "an" and other:
+        return f"Una opción en sentido negativo sobre «{name}» tiene el valor «{value}»."
     if prefix == "a" and other:
         return f"Una opción que incluye «{name}» tiene el valor «{value}»."
-    if prefix == "c" and other:
+    if prefix in {"c", "cn"} and other:
         return f"«{name}» y «{value}» aparecen en el mismo fragmento."
     if prefix == "b" and other:
         return f"«{name}» aparece justo antes de «{value}»."
     if prefix == "w" and kind:
         return f"Aparece el término «{name}»."
-    return "Patrón de texto aprendido por el modelo."
+    return "Patrón de código aprendido por el modelo."
 
 
 def signal_chart(signals):
@@ -376,7 +449,7 @@ def signal_chart(signals):
 def finding_card(item):
     severity = item["severidad"]
     level = severity["nivel"]
-    tone = {"alta": "warm", "media": "medium", "baja": "covered"}.get(level, "")
+    tone = {"critica": "warm", "alta": "warm", "media": "medium", "baja": "covered"}.get(level, "")
     tags = item["categorias_owasp"]
     chips = "".join(f'<span>{esc(tag)}</span>' for tag in tags) or "<span>Sin categoría asignada</span>"
     scope = item.get("alcance") or ""

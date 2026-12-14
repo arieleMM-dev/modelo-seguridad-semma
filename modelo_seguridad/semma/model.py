@@ -1,4 +1,6 @@
-"""Inferencia portable con el mismo preprocesamiento del entrenamiento."""
+"""Inferencia portable v4 con soporte para modelos lineales, SVM calibrado y ensambles de árboles."""
+
+from __future__ import annotations
 
 import json
 import math
@@ -7,80 +9,112 @@ from importlib.resources import files
 from .catalog import LABELS
 from .features import FEATURE_VERSION, eligible, features, tokens
 
+MODEL_VERSION = 4
+LINEAR_ALGORITHMS = frozenset({"regresion_logistica", "svm_lineal"})
 
-MODEL_VERSION = 3
 
-
-def load_model():
+def load_model() -> dict:
     model = json.loads(files(__package__).joinpath("modelo.json").read_text(encoding="utf-8"))
-    if (model["version"] != MODEL_VERSION or model["feature_version"] != FEATURE_VERSION
-            or set(model["classifiers"]) != set(LABELS)):
+    if (
+        model["version"] != MODEL_VERSION
+        or model["feature_version"] != FEATURE_VERSION
+        or set(model["classifiers"]) != set(LABELS)
+    ):
         raise ValueError("El modelo no corresponde a la versión del preprocesamiento.")
     return model
 
 
-def vectorize(raw, vocabulary, idf):
+def vectorize(raw, vocabulary: dict[str, int], idf: list[float]) -> dict[int, float]:
     values = {vocabulary[token]: idf[vocabulary[token]] for token in sorted(raw) if token in vocabulary}
-    norm = math.sqrt(sum(value * value for value in values.values())) or 1
+    norm = math.sqrt(sum(value * value for value in values.values())) or 1.0
     return {key: value / norm for key, value in values.items()}
 
 
-def sigmoid(logit):
-    return 1 / (1 + math.exp(-max(-40, min(logit, 40))))
+def sigmoid(logit: float) -> float:
+    return 1.0 / (1.0 + math.exp(-max(-40.0, min(logit, 40.0))))
 
 
-def confidence(classifier, algorithm, vector):
-    if algorithm == "regresion_logistica":
-        logit = classifier["intercept"] + sum(classifier["weights"][key] * value
-                                               for key, value in vector.items())
+def confidence(classifier: dict, algorithm: str, vector: dict[int, float]) -> float:
+    if algorithm in LINEAR_ALGORITHMS:
+        weights = classifier["weights"]
+        logit = classifier["intercept"] + sum(weights[key] * value for key, value in vector.items())
         return sigmoid(logit)
     predictions = []
     for tree in classifier["trees"]:
         node = 0
         while tree[node][0] >= 0:
             feature, threshold, left, right, _ = tree[node]
-            node = left if vector.get(feature, 0) <= threshold else right
+            node = left if vector.get(feature, 0.0) <= threshold else right
         predictions.append(tree[node][4])
     return sum(predictions) / len(predictions)
 
 
-def predict(model, text, include_pending=False, *, explain=True, words=None):
+def label_threshold(model: dict, label: str) -> float:
+    per_label = model.get("thresholds")
+    if isinstance(per_label, dict) and label in per_label:
+        return float(per_label[label])
+    return float(model["threshold"])
+
+
+def predict(
+    model: dict,
+    text: str,
+    include_pending: bool = False,
+    *,
+    explain: bool = True,
+    words=None,
+    kind: str = "line",
+    language: str = "",
+):
     if words is None:
         words = tokens(text)
-    if not eligible(words):
+    if not eligible(text, words, kind=kind, language=language):
         return []
-    vector = vectorize(features(text, words), model["vocabulary"], model["idf"])
-    if len(vector) < 3:
+    raw_feats = features(text, words, kind=kind, language=language)
+    vector = vectorize(raw_feats, model["vocabulary"], model["idf"])
+    has_structural = any(token.startswith("s:") and token in model["vocabulary"] for token in raw_feats)
+    if not vector or (len(vector) < 2 and not has_structural):
         return []
     names = model["feature_names"]
-    threshold = model["threshold"]
     candidates = []
     algorithm = model["algorithm"]
-    linear = algorithm == "regresion_logistica"
+    linear = algorithm in LINEAR_ALGORITHMS
     for label, classifier in model["classifiers"].items():
+        thr = label_threshold(model, label)
         if linear:
-            terms = {key: classifier["weights"][key] * value for key, value in vector.items()}
+            weights = classifier["weights"]
+            terms = {key: weights[key] * value for key, value in vector.items()}
             logit = classifier["intercept"] + sum(terms.values())
             score = sigmoid(logit)
         else:
+            terms = None
+            logit = None
             score = confidence(classifier, algorithm, vector)
-        if score >= threshold or (include_pending and score >= max(.38, threshold - .04)):
-            candidates.append((score, label, classifier, terms if linear else None, logit if linear else None))
-    candidates.sort(key=lambda item: (-item[0], item[1]))
-    selected = [item for item in candidates if item[0] >= threshold] or candidates[:1]
+        pending_floor = max(0.45, thr - 0.08)
+        if score >= thr or (include_pending and score >= pending_floor):
+            candidates.append((score, thr, label, classifier, terms, logit))
+
+    candidates.sort(key=lambda item: (-(item[0] - item[1]), -item[0], item[2]))
+    selected = [item for item in candidates if item[0] >= item[1]]
+    if not selected and include_pending and candidates:
+        selected = candidates[:1]
 
     results = []
-    for score, label, classifier, terms, logit in selected:
+    for score, thr, label, classifier, terms, logit in selected:
         signals = []
         if explain:
             for key in vector:
-                if terms is not None:
+                if terms is not None and logit is not None:
                     without = sigmoid(logit - terms[key])
                 else:
                     without = confidence(classifier, algorithm, {i: v for i, v in vector.items() if i != key})
                 change = score - without
-                if abs(change) >= .0001:
+                if abs(change) >= 0.0005:
                     signals.append((abs(change), {"caracteristica": names[key], "aporte_puntos": round(100 * change, 3)}))
-        results.append((label, score, score >= threshold,
-                        [detail for _, detail in sorted(signals, key=lambda item: -item[0])[:6]]))
+        results.append((
+            label,
+            score,
+            score >= thr,
+            [detail for _, detail in sorted(signals, key=lambda item: -item[0])[:6]],
+        ))
     return results
